@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <style>text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#4A3326}</style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF3E6"/><stop offset="1" stop-color="#F1DBBE"/>
+    </linearGradient>
+    <radialGradient id="broth" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#D98A3E"/><stop offset="1" stop-color="#B5652A"/>
+    </radialGradient>
+    <clipPath id="bowl"><circle cx="270" cy="290" r="150"/></clipPath>
+    <g id="mush">
+      <ellipse rx="32" ry="18" fill="#D9963F" stroke="#7A4E1E" stroke-width="2"/>
+      <ellipse rx="24" ry="11" fill="#F3DDB0"/>
+      <path d="M-14 -5 L-5 5 M-5 -5 L4 5 M4 -5 L13 5" stroke="#D9A85E" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#bg)"/>
+
+  <!-- 김 -->
+  <g stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.9">
+    <path d="M215 100 q-12 -16 0 -32 t0 -32"/>
+    <path d="M270 92 q-12 -16 0 -32 t0 -32"/>
+    <path d="M325 100 q-12 -16 0 -32 t0 -32"/>
+  </g>
+
+  <!-- 뚝배기 -->
+  <ellipse cx="278" cy="302" rx="186" ry="182" fill="#E0C49E"/>
+  <circle cx="270" cy="290" r="180" fill="#3B2A22"/>
+  <circle cx="270" cy="290" r="164" fill="#2A1E18"/>
+  <circle cx="270" cy="290" r="150" fill="url(#broth)"/>
+
+  <g clip-path="url(#bowl)">
+    <!-- 차돌 -->
+    <g fill="none" stroke-linecap="round">
+      <g stroke="#E9A9A0" stroke-width="16">
+        <path d="M150 250 q18 -12 36 0 t36 0 t36 0"/>
+        <path d="M300 395 q18 -12 36 0 t36 0"/>
+        <path d="M330 235 q18 -12 36 0 t36 0"/>
+      </g>
+      <g stroke="#FFF1EC" stroke-width="4">
+        <path d="M150 250 q18 -12 36 0 t36 0 t36 0"/>
+        <path d="M300 395 q18 -12 36 0 t36 0"/>
+        <path d="M330 235 q18 -12 36 0 t36 0"/>
+      </g>
+    </g>
+    <!-- 두부 -->
+    <g fill="#FFFDF7" stroke="#4A3326" stroke-width="2">
+      <rect x="270" y="175" width="38" height="38" rx="5" transform="rotate(8 289 194)"/>
+      <rect x="170" y="300" width="38" height="38" rx="5" transform="rotate(-10 189 319)"/>
+      <rect x="310" y="300" width="38" height="38" rx="5" transform="rotate(14 329 319)"/>
+      <rect x="230" y="380" width="38" height="38" rx="5" transform="rotate(-4 249 399)"/>
+    </g>
+    <!-- 애호박 -->
+    <g fill="#EEF5D6" stroke="#5E8C3A" stroke-width="4">
+      <rect x="205" y="190" width="28" height="28" rx="4" transform="rotate(12 219 204)"/>
+      <rect x="370" y="270" width="28" height="28" rx="4" transform="rotate(-8 384 284)"/>
+      <rect x="150" y="370" width="28" height="28" rx="4"/>
+    </g>
+    <!-- 감자 -->
+    <g fill="#F2D58A" stroke="#4A3326" stroke-width="2">
+      <rect x="250" y="270" width="30" height="30" rx="5" transform="rotate(-12 265 285)"/>
+      <rect x="350" y="360" width="28" height="28" rx="5"/>
+    </g>
+    <!-- 고추 -->
+    <g stroke="#4A3326" stroke-width="2">
+      <ellipse cx="240" cy="345" rx="13" ry="8" fill="#D93A2B"/>
+      <ellipse cx="320" cy="270" rx="13" ry="8" fill="#3E8E41"/>
+      <ellipse cx="190" cy="215" rx="13" ry="8" fill="#3E8E41"/>
+      <ellipse cx="390" cy="330" rx="13" ry="8" fill="#D93A2B"/>
+    </g>
+    <g fill="#F7E3B5">
+      <ellipse cx="240" cy="345" rx="6" ry="3"/><ellipse cx="320" cy="270" rx="6" ry="3"/><ellipse cx="190" cy="215" rx="6" ry="3"/><ellipse cx="390" cy="330" rx="6" ry="3"/>
+    </g>
+    <!-- 대파 -->
+    <g fill="#F1F6E2" stroke="#3E8E41" stroke-width="4">
+      <ellipse cx="205" cy="270" rx="17" ry="9" transform="rotate(-25 205 270)"/>
+      <ellipse cx="290" cy="340" rx="17" ry="9" transform="rotate(20 290 340)"/>
+      <ellipse cx="360" cy="190" rx="17" ry="9" transform="rotate(-10 360 190)"/>
+      <ellipse cx="140" cy="320" rx="17" ry="9" transform="rotate(30 140 320)"/>
+    </g>
+    <!-- 기름 -->
+    <g fill="#F0B06A" opacity="0.6">
+      <ellipse cx="180" cy="180" rx="10" ry="4"/><ellipse cx="400" cy="240" rx="8" ry="3"/><ellipse cx="200" cy="420" rx="9" ry="3"/>
+    </g>
+  </g>
+
+  <!-- 제목 -->
+  <text x="468" y="128" font-size="44" font-weight="800">차돌 된장찌개</text>
+  <text x="470" y="172" font-size="26" font-weight="700" style="fill:#C9772E">+ 버섯 버터구이</text>
+  <text x="470" y="210" font-size="20">2인분 · 약 30분</text>
+
+  <!-- 버섯 접시 -->
+  <ellipse cx="626" cy="378" rx="100" ry="98" fill="#E0C49E"/>
+  <circle cx="620" cy="370" r="95" fill="#FFFDF7" stroke="#E0CBB0" stroke-width="4"/>
+  <circle cx="620" cy="370" r="74" fill="none" stroke="#EFE2CF" stroke-width="3"/>
+  <use href="#mush" transform="translate(590 340) rotate(-20)"/>
+  <use href="#mush" transform="translate(652 350) rotate(15)"/>
+  <use href="#mush" transform="translate(610 395) rotate(5)"/>
+  <g fill="#1E1E1E"><circle cx="585" cy="335" r="2"/><circle cx="655" cy="345" r="2"/><circle cx="615" cy="392" r="2"/><circle cx="640" cy="405" r="2"/></g>
+</svg>

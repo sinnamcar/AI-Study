@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <style>text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#4A3326}</style>
+  <rect width="800" height="500" rx="24" fill="#FBF3E6"/>
+  <circle cx="62" cy="58" r="28" fill="#C9772E"/>
+  <text x="62" y="68" text-anchor="middle" font-size="28" font-weight="700" style="fill:#fff">1</text>
+  <text x="104" y="69" font-size="30" font-weight="700">재료 손질</text>
+
+  <!-- 도마 -->
+  <rect x="80" y="110" width="630" height="345" rx="30" fill="#E2B77D" stroke="#4A3326" stroke-width="4"/>
+  <path d="M115 165 q150 -10 300 0 t260 0 M115 410 q150 10 300 0 t260 0" stroke="#C9975A" stroke-width="3" fill="none"/>
+
+  <!-- 칼 -->
+  <path d="M742 120 L772 120 L772 320 Q742 290 742 250 Z" fill="#C9CED6" stroke="#4A3326" stroke-width="3"/>
+  <rect x="741" y="320" width="32" height="105" rx="9" fill="#6B4226" stroke="#4A3326" stroke-width="3"/>
+
+  <!-- 감자 -->
+  <g fill="#F2D58A" stroke="#4A3326" stroke-width="3">
+    <rect x="178" y="180" width="38" height="38" rx="6"/>
+    <rect x="224" y="176" width="38" height="38" rx="6" transform="rotate(8 243 195)"/>
+    <rect x="200" y="220" width="38" height="38" rx="6" transform="rotate(-6 219 239)"/>
+  </g>
+  <text x="220" y="292" text-anchor="middle" font-size="20" font-weight="700">감자 · 깍둑썰기</text>
+
+  <!-- 애호박 -->
+  <g fill="#EEF5D6" stroke="#5E8C3A" stroke-width="5">
+    <rect x="358" y="180" width="38" height="38" rx="6"/>
+    <rect x="404" y="176" width="38" height="38" rx="6" transform="rotate(8 423 195)"/>
+    <rect x="380" y="220" width="38" height="38" rx="6" transform="rotate(-6 399 239)"/>
+  </g>
+  <text x="400" y="292" text-anchor="middle" font-size="20" font-weight="700">애호박 · 깍둑썰기</text>
+
+  <!-- 두부 -->
+  <g fill="#FFFDF7" stroke="#4A3326" stroke-width="3">
+    <rect x="536" y="178" width="42" height="42" rx="5"/>
+    <rect x="584" y="176" width="42" height="42" rx="5" transform="rotate(6 605 197)"/>
+    <rect x="558" y="222" width="42" height="42" rx="5" transform="rotate(-4 579 243)"/>
+  </g>
+  <text x="580" y="292" text-anchor="middle" font-size="20" font-weight="700">두부 · 깍둑썰기</text>
+
+  <!-- 양파 -->
+  <g fill="#F6F0DF" stroke="#B9A77F" stroke-width="3">
+    <rect x="178" y="318" width="40" height="34" rx="4"/>
+    <rect x="226" y="314" width="40" height="34" rx="4" transform="rotate(10 246 331)"/>
+    <rect x="200" y="356" width="40" height="34" rx="4" transform="rotate(-8 220 373)"/>
+  </g>
+  <path d="M184 330 L212 330 M232 326 L260 330 M206 370 L234 366" stroke="#DCCFAE" stroke-width="2"/>
+  <text x="220" y="428" text-anchor="middle" font-size="20" font-weight="700">양파 · 네모나게</text>
+
+  <!-- 청양고추 -->
+  <g stroke="#4A3326" stroke-width="2">
+    <ellipse cx="368" cy="338" rx="16" ry="10" fill="#3E8E41" transform="rotate(-25 368 338)"/>
+    <ellipse cx="404" cy="352" rx="16" ry="10" fill="#D93A2B" transform="rotate(-25 404 352)"/>
+    <ellipse cx="440" cy="336" rx="16" ry="10" fill="#3E8E41" transform="rotate(-25 440 336)"/>
+    <ellipse cx="384" cy="380" rx="16" ry="10" fill="#D93A2B" transform="rotate(-25 384 380)"/>
+    <ellipse cx="426" cy="384" rx="16" ry="10" fill="#3E8E41" transform="rotate(-25 426 384)"/>
+  </g>
+  <g fill="#F7E3B5">
+    <ellipse cx="368" cy="338" rx="8" ry="4" transform="rotate(-25 368 338)"/>
+    <ellipse cx="404" cy="352" rx="8" ry="4" transform="rotate(-25 404 352)"/>
+    <ellipse cx="440" cy="336" rx="8" ry="4" transform="rotate(-25 440 336)"/>
+    <ellipse cx="384" cy="380" rx="8" ry="4" transform="rotate(-25 384 380)"/>
+    <ellipse cx="426" cy="384" rx="8" ry="4" transform="rotate(-25 426 384)"/>
+  </g>
+  <text x="400" y="428" text-anchor="middle" font-size="20" font-weight="700">청양고추 · 어슷썰기</text>
+
+  <!-- 대파 -->
+  <g fill="#F1F6E2" stroke="#3E8E41" stroke-width="4">
+    <ellipse cx="548" cy="340" rx="20" ry="11" transform="rotate(-30 548 340)"/>
+    <ellipse cx="590" cy="332" rx="20" ry="11" transform="rotate(-30 590 332)"/>
+    <ellipse cx="568" cy="374" rx="20" ry="11" transform="rotate(-30 568 374)"/>
+    <ellipse cx="612" cy="370" rx="20" ry="11" transform="rotate(-30 612 370)"/>
+  </g>
+  <g fill="none" stroke="#9CC57A" stroke-width="2">
+    <ellipse cx="548" cy="340" rx="10" ry="5" transform="rotate(-30 548 340)"/>
+    <ellipse cx="590" cy="332" rx="10" ry="5" transform="rotate(-30 590 332)"/>
+    <ellipse cx="568" cy="374" rx="10" ry="5" transform="rotate(-30 568 374)"/>
+    <ellipse cx="612" cy="370" rx="10" ry="5" transform="rotate(-30 612 370)"/>
+  </g>
+  <text x="580" y="428" text-anchor="middle" font-size="20" font-weight="700">대파 · 어슷썰기</text>
+</svg>

@@ -1,0 +1,43 @@
+# ===== 비밀 정보 (API 키 등) =====
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+credentials*.json
+
+# ===== 압축 파일 (원본 폴더가 따로 있음) =====
+*.zip
+*.7z
+*.rar
+
+# ===== OS 자동 생성 파일 =====
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ===== 에디터 / 도구 =====
+.vscode/
+.idea/
+*.swp
+*~
+.claude/settings.local.json
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ===== Node.js =====
+node_modules/
+npm-debug.log*
+
+# ===== 로그 / 임시 파일 =====
+*.log
+*.tmp
+~$*

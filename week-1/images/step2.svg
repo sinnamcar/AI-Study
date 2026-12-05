@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <style>text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#4A3326}</style>
+  <defs><clipPath id="in"><ellipse cx="400" cy="202" rx="158" ry="40"/></clipPath></defs>
+  <rect width="800" height="500" rx="24" fill="#FBF3E6"/>
+  <circle cx="62" cy="58" r="28" fill="#C9772E"/>
+  <text x="62" y="68" text-anchor="middle" font-size="28" font-weight="700" style="fill:#fff">2</text>
+  <text x="104" y="69" font-size="30" font-weight="700">차돌 볶기</text>
+
+  <!-- 지글지글 -->
+  <g stroke="#B59C8A" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M340 140 q-8 -12 0 -24 t0 -24"/>
+    <path d="M400 135 q-8 -12 0 -24 t0 -24"/>
+    <path d="M460 140 q-8 -12 0 -24 t0 -24"/>
+  </g>
+
+  <!-- 냄비 -->
+  <rect x="190" y="215" width="44" height="24" rx="12" fill="#2A1E18"/>
+  <rect x="566" y="215" width="44" height="24" rx="12" fill="#2A1E18"/>
+  <path d="M228 200 L228 320 Q228 370 278 370 L522 370 Q572 370 572 320 L572 200 Z" fill="#3B2A22" stroke="#2A1E18" stroke-width="4"/>
+  <path d="M252 235 L252 320" stroke="#5A4236" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="400" cy="200" rx="174" ry="50" fill="#2A1E18"/>
+  <ellipse cx="400" cy="202" rx="158" ry="40" fill="#6B4A35"/>
+
+  <!-- 차돌박이 -->
+  <g clip-path="url(#in)" fill="none" stroke-linecap="round">
+    <g stroke="#E9A9A0" stroke-width="18">
+      <path d="M290 185 q20 -12 40 0 t40 0 t40 0"/>
+      <path d="M400 207 q20 -12 40 0 t40 0 t40 0"/>
+      <path d="M300 226 q20 -12 40 0 t40 0 t40 0"/>
+      <path d="M440 180 q20 -12 40 0 t40 0"/>
+    </g>
+    <g stroke="#FFF1EC" stroke-width="5">
+      <path d="M290 185 q20 -12 40 0 t40 0 t40 0"/>
+      <path d="M400 207 q20 -12 40 0 t40 0 t40 0"/>
+      <path d="M300 226 q20 -12 40 0 t40 0 t40 0"/>
+      <path d="M440 180 q20 -12 40 0 t40 0"/>
+    </g>
+    <g fill="#F6D7A0" stroke="none" opacity="0.8">
+      <ellipse cx="275" cy="210" rx="8" ry="3"/><ellipse cx="520" cy="225" rx="10" ry="3"/><ellipse cx="380" cy="235" rx="7" ry="3"/>
+    </g>
+  </g>
+
+  <!-- 마늘 숟가락 -->
+  <line x1="700" y1="92" x2="604" y2="150" stroke="#9AA0A8" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="588" cy="158" rx="26" ry="14" fill="#C9CED6" stroke="#7B8088" stroke-width="2"/>
+  <g fill="#F5E6B8" stroke="#C9B37A" stroke-width="1">
+    <circle cx="578" cy="153" r="5"/><circle cx="590" cy="151" r="5"/><circle cx="584" cy="159" r="5"/><circle cx="596" cy="158" r="4"/>
+    <circle cx="560" cy="178" r="4"/><circle cx="550" cy="190" r="4"/>
+  </g>
+
+  <!-- 설명 -->
+  <text x="40" y="220" font-size="20" font-weight="700">기름 없이</text>
+  <text x="40" y="248" font-size="20" font-weight="700">차돌박이부터</text>
+  <text x="620" y="220" font-size="20" font-weight="700">기름이 나오면</text>
+  <text x="620" y="248" font-size="20" font-weight="700" style="fill:#C9772E">다진 마늘 1큰술</text>
+  <text x="620" y="276" font-size="20" font-weight="700">넣고 30초 더</text>
+
+  <!-- 불 -->
+  <g>
+    <path d="M300 408 Q284 392 300 374 Q316 392 300 408Z" fill="#F28C28"/><path d="M300 408 Q292 398 300 388 Q308 398 300 408Z" fill="#FFC23D"/>
+    <path d="M350 408 Q334 392 350 374 Q366 392 350 408Z" fill="#F28C28"/><path d="M350 408 Q342 398 350 388 Q358 398 350 408Z" fill="#FFC23D"/>
+    <path d="M400 408 Q384 392 400 374 Q416 392 400 408Z" fill="#F28C28"/><path d="M400 408 Q392 398 400 388 Q408 398 400 408Z" fill="#FFC23D"/>
+    <path d="M450 408 Q434 392 450 374 Q466 392 450 408Z" fill="#F28C28"/><path d="M450 408 Q442 398 450 388 Q458 398 450 408Z" fill="#FFC23D"/>
+    <path d="M500 408 Q484 392 500 374 Q516 392 500 408Z" fill="#F28C28"/><path d="M500 408 Q492 398 500 388 Q508 398 500 408Z" fill="#FFC23D"/>
+  </g>
+  <rect x="210" y="408" width="380" height="14" rx="7" fill="#6B5B53"/>
+  <text x="400" y="468" text-anchor="middle" font-size="20">차돌에서 나온 기름이 찌개 맛의 바탕이 돼요</text>
+</svg>

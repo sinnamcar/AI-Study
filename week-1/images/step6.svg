@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <style>text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#4A3326}</style>
+  <defs>
+    <g id="mush">
+      <ellipse rx="40" ry="22" fill="#D9963F" stroke="#7A4E1E" stroke-width="2"/>
+      <ellipse rx="30" ry="14" fill="#F3DDB0"/>
+      <path d="M-18 -6 L-6 6 M-6 -6 L6 6 M6 -6 L18 6" stroke="#D9A85E" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="#FBF3E6"/>
+  <circle cx="62" cy="58" r="28" fill="#C9772E"/>
+  <text x="62" y="68" text-anchor="middle" font-size="28" font-weight="700" style="fill:#fff">6</text>
+  <text x="104" y="69" font-size="30" font-weight="700">버섯 버터구이</text>
+
+  <!-- 팬 -->
+  <line x1="200" y1="370" x2="95" y2="450" stroke="#2A2A2E" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="300" cy="270" r="150" fill="#2F2F33"/>
+  <circle cx="300" cy="270" r="132" fill="#4A4A50"/>
+
+  <use href="#mush" transform="translate(235 210) rotate(-15)"/>
+  <use href="#mush" transform="translate(335 200) rotate(10)"/>
+  <use href="#mush" transform="translate(385 275) rotate(-30)"/>
+  <use href="#mush" transform="translate(215 300) rotate(20)"/>
+  <use href="#mush" transform="translate(320 345) rotate(-5)"/>
+
+  <!-- 버터 -->
+  <ellipse cx="300" cy="278" rx="36" ry="15" fill="#FBEFB0" opacity="0.85"/>
+  <rect x="283" y="252" width="36" height="26" rx="5" fill="#F9E07F" stroke="#C9A93F" stroke-width="2"/>
+  <!-- 간장 -->
+  <g fill="#5A2E12"><circle cx="365" cy="235" r="5"/><circle cx="250" cy="250" r="4"/><circle cx="350" cy="310" r="4"/></g>
+  <!-- 후추 -->
+  <g fill="#1E1E1E"><circle cx="228" cy="205" r="2"/><circle cx="342" cy="196" r="2"/><circle cx="392" cy="270" r="2"/><circle cx="210" cy="296" r="2"/><circle cx="326" cy="340" r="2"/><circle cx="270" cy="230" r="2"/><circle cx="380" cy="320" r="2"/></g>
+
+  <!-- 순서 -->
+  <text x="520" y="160" font-size="20" font-weight="700" style="fill:#C9772E">① 도톰하게 썰어</text>
+  <text x="520" y="188" font-size="20" font-weight="700">노릇하게 굽기</text>
+  <text x="520" y="245" font-size="20" font-weight="700" style="fill:#C9772E">② 불 끄기 직전</text>
+  <text x="520" y="273" font-size="20" font-weight="700">버터 1큰술 넣기</text>
+  <text x="520" y="330" font-size="20" font-weight="700" style="fill:#C9772E">③ 간장 1작은술</text>
+  <text x="520" y="358" font-size="20" font-weight="700">+ 후추 톡톡</text>
+
+  <text x="430" y="468" text-anchor="middle" font-size="20">버섯은 자주 뒤적이지 말아야 노릇하게 구워져요</text>
+</svg>

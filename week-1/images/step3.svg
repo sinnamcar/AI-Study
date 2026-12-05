@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <style>text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#4A3326}</style>
+  <defs><clipPath id="in"><ellipse cx="400" cy="202" rx="158" ry="40"/></clipPath></defs>
+  <rect width="800" height="500" rx="24" fill="#FBF3E6"/>
+  <circle cx="62" cy="58" r="28" fill="#C9772E"/>
+  <text x="62" y="68" text-anchor="middle" font-size="28" font-weight="700" style="fill:#fff">3</text>
+  <text x="104" y="69" font-size="30" font-weight="700">장 풀기</text>
+
+  <!-- 냄비 -->
+  <rect x="190" y="215" width="44" height="24" rx="12" fill="#2A1E18"/>
+  <rect x="566" y="215" width="44" height="24" rx="12" fill="#2A1E18"/>
+  <path d="M228 200 L228 320 Q228 370 278 370 L522 370 Q572 370 572 320 L572 200 Z" fill="#3B2A22" stroke="#2A1E18" stroke-width="4"/>
+  <path d="M252 235 L252 320" stroke="#5A4236" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="400" cy="200" rx="174" ry="50" fill="#2A1E18"/>
+  <ellipse cx="400" cy="202" rx="158" ry="40" fill="#B8692C"/>
+  <g clip-path="url(#in)">
+    <path d="M250 200 q40 -20 80 0 t80 0 t80 0 t80 0" stroke="#D88A45" stroke-width="10" fill="none" opacity="0.7"/>
+    <ellipse cx="350" cy="205" rx="40" ry="14" fill="#9A6128"/>
+    <ellipse cx="455" cy="196" rx="28" ry="10" fill="#C0392B"/>
+    <g fill="#D93A2B"><rect x="390" y="220" width="6" height="3"/><rect x="420" y="212" width="5" height="3"/><rect x="300" y="190" width="6" height="3"/><rect x="500" y="215" width="5" height="3"/></g>
+  </g>
+
+  <!-- 숟가락 3개 -->
+  <g>
+    <text x="225" y="106" text-anchor="middle" font-size="18" font-weight="700">된장 2큰술</text>
+    <line x1="251" y1="132" x2="293" y2="118" stroke="#9AA0A8" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="225" cy="134" rx="28" ry="14" fill="#C9CED6" stroke="#7B8088" stroke-width="2"/>
+    <ellipse cx="225" cy="132" rx="19" ry="8" fill="#9A6128"/>
+
+    <text x="375" y="106" text-anchor="middle" font-size="18" font-weight="700">고추장 ½큰술</text>
+    <line x1="401" y1="132" x2="443" y2="118" stroke="#9AA0A8" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="375" cy="134" rx="28" ry="14" fill="#C9CED6" stroke="#7B8088" stroke-width="2"/>
+    <ellipse cx="375" cy="132" rx="19" ry="8" fill="#C0392B"/>
+
+    <text x="530" y="106" text-anchor="middle" font-size="18" font-weight="700">고춧가루 ½큰술</text>
+    <line x1="556" y1="132" x2="590" y2="121" stroke="#9AA0A8" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="530" cy="134" rx="28" ry="14" fill="#C9CED6" stroke="#7B8088" stroke-width="2"/>
+    <g fill="#D93A2B"><rect x="518" y="128" width="6" height="4"/><rect x="528" y="131" width="6" height="4"/><rect x="537" y="127" width="6" height="4"/><rect x="523" y="135" width="5" height="3"/><rect x="534" y="137" width="5" height="3"/></g>
+  </g>
+
+  <!-- 쌀뜨물 -->
+  <path d="M650 140 Q600 145 548 196" stroke="#D8CFB5" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <path d="M650 140 Q600 145 548 196" stroke="#F7F2E3" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <g transform="rotate(-40 690 150)">
+    <rect x="660" y="115" width="62" height="74" rx="8" fill="#E9F1F7" stroke="#4A3326" stroke-width="3"/>
+    <rect x="664" y="136" width="54" height="49" rx="6" fill="#F3EEDC"/>
+    <path d="M722 135 q16 4 14 20 q-2 14 -14 16" fill="none" stroke="#4A3326" stroke-width="3"/>
+  </g>
+  <text x="700" y="250" text-anchor="middle" font-size="20" font-weight="700" style="fill:#C9772E">쌀뜨물 500ml</text>
+
+  <!-- 불 -->
+  <g>
+    <path d="M300 408 Q284 392 300 374 Q316 392 300 408Z" fill="#F28C28"/><path d="M300 408 Q292 398 300 388 Q308 398 300 408Z" fill="#FFC23D"/>
+    <path d="M350 408 Q334 392 350 374 Q366 392 350 408Z" fill="#F28C28"/><path d="M350 408 Q342 398 350 388 Q358 398 350 408Z" fill="#FFC23D"/>
+    <path d="M400 408 Q384 392 400 374 Q416 392 400 408Z" fill="#F28C28"/><path d="M400 408 Q392 398 400 388 Q408 398 400 408Z" fill="#FFC23D"/>
+    <path d="M450 408 Q434 392 450 374 Q466 392 450 408Z" fill="#F28C28"/><path d="M450 408 Q442 398 450 388 Q458 398 450 408Z" fill="#FFC23D"/>
+    <path d="M500 408 Q484 392 500 374 Q516 392 500 408Z" fill="#F28C28"/><path d="M500 408 Q492 398 500 388 Q508 398 500 408Z" fill="#FFC23D"/>
+  </g>
+  <rect x="210" y="408" width="380" height="14" rx="7" fill="#6B5B53"/>
+  <text x="400" y="468" text-anchor="middle" font-size="20">장을 기름에 먼저 볶아 향을 낸 뒤 쌀뜨물을 부어요</text>
+</svg>

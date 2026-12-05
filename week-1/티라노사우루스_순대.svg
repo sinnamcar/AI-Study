@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 600" width="1200" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6e3c4"/>
+      <stop offset="1" stop-color="#e9c99a"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9824d"/>
+      <stop offset="1" stop-color="#8e5a2e"/>
+    </linearGradient>
+    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b2b2e"/>
+      <stop offset="0.5" stop-color="#4a4a50"/>
+      <stop offset="1" stop-color="#222225"/>
+    </linearGradient>
+    <radialGradient id="filling" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#7a3a33"/>
+      <stop offset="1" stop-color="#4e2220"/>
+    </radialGradient>
+
+    <!-- 순대 단면 한 조각 (반지름 50 기준) -->
+    <g id="slice">
+      <circle r="50" fill="#2a1414"/>
+      <circle r="45" fill="url(#filling)"/>
+      <!-- 당면 -->
+      <path d="M-30 -12 q10 -8 20 0 t20 0" stroke="#d9c79f" stroke-width="2.5" fill="none" opacity="0.9"/>
+      <path d="M-20 18 q8 -6 16 0 t16 0" stroke="#d9c79f" stroke-width="2.5" fill="none" opacity="0.9"/>
+      <path d="M5 -28 q6 6 0 12 t0 12" stroke="#d9c79f" stroke-width="2.5" fill="none" opacity="0.85"/>
+      <path d="M18 8 q8 4 14 -2" stroke="#d9c79f" stroke-width="2.5" fill="none" opacity="0.85"/>
+      <!-- 찹쌀 -->
+      <ellipse cx="-14" cy="-26" rx="4" ry="2.5" fill="#f3ead8"/>
+      <ellipse cx="22" cy="-14" rx="4" ry="2.5" fill="#f3ead8" transform="rotate(30 22 -14)"/>
+      <ellipse cx="-32" cy="8" rx="4" ry="2.5" fill="#f3ead8"/>
+      <ellipse cx="10" cy="30" rx="4" ry="2.5" fill="#f3ead8" transform="rotate(-20 10 30)"/>
+      <ellipse cx="-4" cy="2" rx="4" ry="2.5" fill="#f3ead8"/>
+      <ellipse cx="30" cy="22" rx="3.5" ry="2.2" fill="#f3ead8"/>
+      <!-- 꼬리살 -->
+      <circle cx="-8" cy="-12" r="4" fill="#9b5b48"/>
+      <circle cx="16" cy="-30" r="3.5" fill="#9b5b48"/>
+      <circle cx="-24" cy="26" r="3.5" fill="#9b5b48"/>
+      <circle cx="26" cy="-2" r="3" fill="#9b5b48"/>
+      <!-- 부추, 대파 -->
+      <rect x="-36" y="-6" width="7" height="3" rx="1.5" fill="#6f9a3c"/>
+      <rect x="8" y="14" width="7" height="3" rx="1.5" fill="#6f9a3c" transform="rotate(40 11 15)"/>
+      <rect x="-12" y="34" width="6" height="3" rx="1.5" fill="#6f9a3c"/>
+      <!-- 윤기 -->
+      <path d="M-38 -24 a46 46 0 0 1 30 -22" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.25"/>
+    </g>
+  </defs>
+
+  <!-- 배경 -->
+  <rect width="1200" height="600" fill="url(#bg)"/>
+
+  <!-- 흐릿한 티라노 실루엣 -->
+  <path d="M560 210 C580 150 640 110 720 100 L800 96 C830 94 850 110 846 130 L840 150 C836 160 820 162 806 160 L760 158 C750 175 740 190 742 210 L760 214 C766 216 764 226 756 226 L738 226 C735 240 734 256 736 270 L700 270 C690 240 650 228 610 226 C590 225 570 222 560 210 Z"
+        fill="#c9a77a" opacity="0.35"/>
+  <path d="M560 210 C520 200 470 190 420 196 C460 214 520 222 560 226 Z" fill="#c9a77a" opacity="0.3"/>
+
+  <!-- 티라노 넓적다리뼈 -->
+  <g opacity="0.95">
+    <rect x="160" y="120" width="330" height="40" rx="20" fill="#efe4cc"/>
+    <circle cx="160" cy="118" r="30" fill="#efe4cc"/>
+    <circle cx="168" cy="164" r="26" fill="#efe4cc"/>
+    <circle cx="492" cy="120" r="28" fill="#efe4cc"/>
+    <circle cx="488" cy="164" r="28" fill="#efe4cc"/>
+    <path d="M190 134 L470 134" stroke="#d8c8a6" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- 200L 솥과 김 -->
+  <g>
+    <path d="M985 90 q-14 -25 0 -45 q14 -20 0 -40" stroke="#ffffff" stroke-width="6" fill="none" opacity="0.6" stroke-linecap="round"/>
+    <path d="M1045 85 q-14 -25 0 -45 q14 -20 0 -40" stroke="#ffffff" stroke-width="6" fill="none" opacity="0.5" stroke-linecap="round"/>
+    <path d="M1105 90 q-14 -25 0 -45 q14 -20 0 -40" stroke="#ffffff" stroke-width="6" fill="none" opacity="0.6" stroke-linecap="round"/>
+    <rect x="950" y="100" width="190" height="130" rx="14" fill="url(#pot)"/>
+    <ellipse cx="1045" cy="100" rx="105" ry="16" fill="#1c1c1f"/>
+    <ellipse cx="1045" cy="100" rx="92" ry="11" fill="#8a6a4a"/>
+    <rect x="928" y="120" width="26" height="12" rx="6" fill="#2b2b2e"/>
+    <rect x="1136" y="120" width="26" height="12" rx="6" fill="#2b2b2e"/>
+  </g>
+
+  <!-- 도마 -->
+  <rect x="70" y="225" width="1060" height="340" rx="34" fill="#6e4422"/>
+  <rect x="70" y="215" width="1060" height="335" rx="34" fill="url(#wood)"/>
+  <path d="M110 280 q300 -20 600 6 t400 -6" stroke="#a06d3c" stroke-width="3" fill="none" opacity="0.6"/>
+  <path d="M110 380 q260 18 520 -4 t480 6" stroke="#a06d3c" stroke-width="3" fill="none" opacity="0.5"/>
+  <path d="M110 490 q320 -14 640 4 t360 -4" stroke="#a06d3c" stroke-width="3" fill="none" opacity="0.5"/>
+
+  <!-- 소스 그릇: 소금장, 막장 -->
+  <g>
+    <ellipse cx="185" cy="300" rx="52" ry="34" fill="#fbf7ef"/>
+    <ellipse cx="185" cy="296" rx="40" ry="24" fill="#e8dcc8"/>
+    <circle cx="175" cy="292" r="3" fill="#c0392b"/>
+    <circle cx="192" cy="300" r="2.5" fill="#c0392b"/>
+    <circle cx="198" cy="288" r="2" fill="#3a3a3a"/>
+    <circle cx="170" cy="303" r="2" fill="#3a3a3a"/>
+    <circle cx="186" cy="290" r="2.5" fill="#c0392b"/>
+  </g>
+  <g>
+    <ellipse cx="300" cy="282" rx="48" ry="31" fill="#fbf7ef"/>
+    <ellipse cx="300" cy="278" rx="37" ry="22" fill="#8a4b22"/>
+    <ellipse cx="292" cy="273" rx="12" ry="5" fill="#a8622f" opacity="0.8"/>
+  </g>
+
+  <!-- 순대를 S자로 놓아 만든 티라노 꼬리 (꼬리 끝 → 머리) -->
+  <use xlink:href="#slice" transform="translate(150 470) scale(0.48)"/>
+  <use xlink:href="#slice" transform="translate(205 445) scale(0.56)"/>
+  <use xlink:href="#slice" transform="translate(272 418) scale(0.64)"/>
+  <use xlink:href="#slice" transform="translate(350 392) scale(0.72)"/>
+  <use xlink:href="#slice" transform="translate(438 380) scale(0.8)"/>
+  <use xlink:href="#slice" transform="translate(530 392) scale(0.88)"/>
+  <use xlink:href="#slice" transform="translate(628 422) scale(0.96)"/>
+  <use xlink:href="#slice" transform="translate(732 440) scale(1.04)"/>
+  <use xlink:href="#slice" transform="translate(840 418) scale(1.12)"/>
+  <use xlink:href="#slice" transform="translate(950 372) scale(1.3)"/>
+
+  <!-- 머리 조각: 검은깨 눈, 대파 이빨 -->
+  <circle cx="972" cy="340" r="9" fill="#111"/>
+  <circle cx="975" cy="337" r="3" fill="#fff"/>
+  <g fill="#fbfaf2" stroke="#d6d2bf" stroke-width="1">
+    <path d="M985 400 l8 18 l8 -18 z"/>
+    <path d="M1003 394 l8 18 l8 -18 z"/>
+    <path d="M967 404 l8 18 l8 -18 z"/>
+    <path d="M949 406 l8 16 l8 -16 z"/>
+  </g>
+
+  <!-- 부추 고명 -->
+  <g fill="#5f8c32">
+    <rect x="600" y="500" width="40" height="5" rx="2.5" transform="rotate(-12 620 502)"/>
+    <rect x="640" y="510" width="34" height="5" rx="2.5" transform="rotate(8 657 512)"/>
+    <rect x="400" y="470" width="36" height="5" rx="2.5" transform="rotate(-20 418 472)"/>
+    <rect x="1010" y="470" width="40" height="5" rx="2.5" transform="rotate(15 1030 472)"/>
+    <rect x="1040" y="485" width="30" height="5" rx="2.5" transform="rotate(-8 1055 487)"/>
+  </g>
+</svg>

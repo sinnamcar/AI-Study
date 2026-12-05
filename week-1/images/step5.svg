@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <style>text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#4A3326}</style>
+  <defs><clipPath id="in"><ellipse cx="280" cy="202" rx="158" ry="40"/></clipPath></defs>
+  <rect width="800" height="500" rx="24" fill="#FBF3E6"/>
+  <circle cx="62" cy="58" r="28" fill="#C9772E"/>
+  <text x="62" y="68" text-anchor="middle" font-size="28" font-weight="700" style="fill:#fff">5</text>
+  <text x="104" y="69" font-size="30" font-weight="700">마무리</text>
+
+  <!-- 넣는 재료 -->
+  <rect x="200" y="96" width="34" height="34" rx="4" fill="#FFFDF7" stroke="#4A3326" stroke-width="3"/>
+  <ellipse cx="282" cy="112" rx="16" ry="10" fill="#3E8E41" stroke="#4A3326" stroke-width="2" transform="rotate(-25 282 112)"/>
+  <ellipse cx="282" cy="112" rx="8" ry="4" fill="#F7E3B5" transform="rotate(-25 282 112)"/>
+  <ellipse cx="350" cy="112" rx="20" ry="11" fill="#F1F6E2" stroke="#3E8E41" stroke-width="4" transform="rotate(-30 350 112)"/>
+  <g stroke="#C9772E" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M217 136 L217 150 M210 144 L217 152 L224 144"/>
+    <path d="M282 128 L282 150 M275 144 L282 152 L289 144"/>
+    <path d="M350 130 L350 150 M343 144 L350 152 L357 144"/>
+  </g>
+
+  <!-- 냄비 -->
+  <rect x="70" y="215" width="44" height="24" rx="12" fill="#2A1E18"/>
+  <rect x="446" y="215" width="44" height="24" rx="12" fill="#2A1E18"/>
+  <path d="M108 200 L108 320 Q108 370 158 370 L402 370 Q452 370 452 320 L452 200 Z" fill="#3B2A22" stroke="#2A1E18" stroke-width="4"/>
+  <path d="M132 235 L132 320" stroke="#5A4236" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="280" cy="200" rx="174" ry="50" fill="#2A1E18"/>
+  <ellipse cx="280" cy="202" rx="158" ry="40" fill="#C9772E"/>
+  <g clip-path="url(#in)">
+    <g fill="#FFFDF7" stroke="#4A3326" stroke-width="2">
+      <rect x="170" y="186" width="28" height="28" rx="4"/><rect x="250" y="205" width="28" height="28" rx="4"/><rect x="340" y="185" width="28" height="28" rx="4"/>
+    </g>
+    <g stroke="#4A3326" stroke-width="2">
+      <ellipse cx="225" cy="196" rx="12" ry="7" fill="#D93A2B"/><ellipse cx="310" cy="186" rx="12" ry="7" fill="#3E8E41"/><ellipse cx="395" cy="214" rx="12" ry="7" fill="#3E8E41"/>
+    </g>
+    <g fill="#F1F6E2" stroke="#3E8E41" stroke-width="3">
+      <ellipse cx="150" cy="215" rx="15" ry="8"/><ellipse cx="300" cy="230" rx="15" ry="8"/><ellipse cx="410" cy="190" rx="15" ry="8"/>
+    </g>
+  </g>
+
+  <!-- 타이머 -->
+  <rect x="628" y="112" width="24" height="16" rx="4" fill="#4A3326"/>
+  <circle cx="640" cy="192" r="64" fill="#fff" stroke="#4A3326" stroke-width="5"/>
+  <path d="M640 192 L640 136 A56 56 0 0 1 688 164 Z" fill="#F6C99A"/>
+  <g stroke="#4A3326" stroke-width="3"><line x1="640" y1="132" x2="640" y2="142"/><line x1="700" y1="192" x2="690" y2="192"/><line x1="640" y1="252" x2="640" y2="242"/><line x1="580" y1="192" x2="590" y2="192"/></g>
+  <line x1="640" y1="192" x2="684" y2="166" stroke="#C9772E" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="640" cy="192" r="6" fill="#4A3326"/>
+  <text x="640" y="296" text-anchor="middle" font-size="32" font-weight="800" style="fill:#C9772E">2~3분</text>
+
+  <rect x="515" y="318" width="250" height="72" rx="14" fill="#fff" stroke="#E0CBB0" stroke-width="3"/>
+  <text x="640" y="348" text-anchor="middle" font-size="18" font-weight="700">싱거우면 된장이나</text>
+  <text x="640" y="374" text-anchor="middle" font-size="18" font-weight="700">국간장으로 간 맞추기</text>
+
+  <!-- 불 -->
+  <g>
+    <path d="M180 408 Q164 392 180 374 Q196 392 180 408Z" fill="#F28C28"/><path d="M180 408 Q172 398 180 388 Q188 398 180 408Z" fill="#FFC23D"/>
+    <path d="M230 408 Q214 392 230 374 Q246 392 230 408Z" fill="#F28C28"/><path d="M230 408 Q222 398 230 388 Q238 398 230 408Z" fill="#FFC23D"/>
+    <path d="M280 408 Q264 392 280 374 Q296 392 280 408Z" fill="#F28C28"/><path d="M280 408 Q272 398 280 388 Q288 398 280 408Z" fill="#FFC23D"/>
+    <path d="M330 408 Q314 392 330 374 Q346 392 330 408Z" fill="#F28C28"/><path d="M330 408 Q322 398 330 388 Q338 398 330 408Z" fill="#FFC23D"/>
+    <path d="M380 408 Q364 392 380 374 Q396 392 380 408Z" fill="#F28C28"/><path d="M380 408 Q372 398 380 388 Q388 398 380 408Z" fill="#FFC23D"/>
+  </g>
+  <rect x="90" y="408" width="380" height="14" rx="7" fill="#6B5B53"/>
+  <text x="400" y="468" text-anchor="middle" font-size="20">두부는 부서지지 않게 마지막에 넣어요</text>
+</svg>

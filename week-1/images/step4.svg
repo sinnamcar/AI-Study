@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <style>text{font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;fill:#4A3326}</style>
+  <defs><clipPath id="in"><ellipse cx="280" cy="202" rx="158" ry="40"/></clipPath></defs>
+  <rect width="800" height="500" rx="24" fill="#FBF3E6"/>
+  <circle cx="62" cy="58" r="28" fill="#C9772E"/>
+  <text x="62" y="68" text-anchor="middle" font-size="28" font-weight="700" style="fill:#fff">4</text>
+  <text x="104" y="69" font-size="30" font-weight="700">끓이기</text>
+
+  <!-- 김 -->
+  <g stroke="#C7B3A3" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M220 140 q-10 -14 0 -28 t0 -28"/>
+    <path d="M280 135 q-10 -14 0 -28 t0 -28"/>
+    <path d="M340 140 q-10 -14 0 -28 t0 -28"/>
+  </g>
+
+  <!-- 냄비 -->
+  <rect x="70" y="215" width="44" height="24" rx="12" fill="#2A1E18"/>
+  <rect x="446" y="215" width="44" height="24" rx="12" fill="#2A1E18"/>
+  <path d="M108 200 L108 320 Q108 370 158 370 L402 370 Q452 370 452 320 L452 200 Z" fill="#3B2A22" stroke="#2A1E18" stroke-width="4"/>
+  <path d="M132 235 L132 320" stroke="#5A4236" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="280" cy="200" rx="174" ry="50" fill="#2A1E18"/>
+  <ellipse cx="280" cy="202" rx="158" ry="40" fill="#C9772E"/>
+  <g clip-path="url(#in)">
+    <g fill="#F2D58A" stroke="#4A3326" stroke-width="2">
+      <rect x="180" y="185" width="22" height="22" rx="4"/><rect x="300" y="210" width="22" height="22" rx="4"/><rect x="360" y="182" width="22" height="22" rx="4"/>
+    </g>
+    <g fill="#F6F0DF" stroke="#B9A77F" stroke-width="2">
+      <rect x="240" y="180" width="24" height="18" rx="3"/><rect x="390" y="212" width="24" height="18" rx="3"/>
+    </g>
+    <g fill="#EEF5D6" stroke="#5E8C3A" stroke-width="3">
+      <rect x="210" y="215" width="20" height="20" rx="4"/><rect x="320" y="178" width="20" height="20" rx="4"/>
+    </g>
+    <g fill="none" stroke="#E9A865" stroke-width="3">
+      <circle cx="160" cy="210" r="7"/><circle cx="270" cy="222" r="9"/><circle cx="345" cy="232" r="6"/><circle cx="420" cy="195" r="8"/>
+    </g>
+  </g>
+
+  <!-- 순서 카드 -->
+  <rect x="500" y="115" width="270" height="105" rx="16" fill="#fff" stroke="#E0CBB0" stroke-width="3"/>
+  <g fill="#F2D58A" stroke="#4A3326" stroke-width="2">
+    <rect x="520" y="148" width="26" height="26" rx="4"/><rect x="552" y="144" width="26" height="26" rx="4"/><rect x="536" y="176" width="26" height="26" rx="4"/>
+  </g>
+  <text x="600" y="157" font-size="20" font-weight="700">① 감자 먼저</text>
+  <text x="600" y="198" font-size="32" font-weight="800" style="fill:#C9772E">5분</text>
+
+  <path d="M635 228 L635 262" stroke="#C9772E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M624 252 L635 266 L646 252" fill="none" stroke="#C9772E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="500" y="275" width="270" height="105" rx="16" fill="#fff" stroke="#E0CBB0" stroke-width="3"/>
+  <g fill="#F6F0DF" stroke="#B9A77F" stroke-width="2">
+    <rect x="518" y="306" width="28" height="22" rx="3"/><rect x="530" y="336" width="28" height="22" rx="3"/>
+  </g>
+  <g fill="#EEF5D6" stroke="#5E8C3A" stroke-width="3">
+    <rect x="556" y="302" width="24" height="24" rx="4"/><rect x="566" y="334" width="24" height="24" rx="4"/>
+  </g>
+  <text x="600" y="317" font-size="20" font-weight="700">② 양파·애호박</text>
+  <text x="600" y="358" font-size="32" font-weight="800" style="fill:#C9772E">5분 더</text>
+
+  <!-- 불 -->
+  <g>
+    <path d="M180 408 Q164 392 180 374 Q196 392 180 408Z" fill="#F28C28"/><path d="M180 408 Q172 398 180 388 Q188 398 180 408Z" fill="#FFC23D"/>
+    <path d="M230 408 Q214 392 230 374 Q246 392 230 408Z" fill="#F28C28"/><path d="M230 408 Q222 398 230 388 Q238 398 230 408Z" fill="#FFC23D"/>
+    <path d="M280 408 Q264 392 280 374 Q296 392 280 408Z" fill="#F28C28"/><path d="M280 408 Q272 398 280 388 Q288 398 280 408Z" fill="#FFC23D"/>
+    <path d="M330 408 Q314 392 330 374 Q346 392 330 408Z" fill="#F28C28"/><path d="M330 408 Q322 398 330 388 Q338 398 330 408Z" fill="#FFC23D"/>
+    <path d="M380 408 Q364 392 380 374 Q396 392 380 408Z" fill="#F28C28"/><path d="M380 408 Q372 398 380 388 Q388 398 380 408Z" fill="#FFC23D"/>
+  </g>
+  <rect x="90" y="408" width="380" height="14" rx="7" fill="#6B5B53"/>
+  <text x="400" y="468" text-anchor="middle" font-size="20">감자는 익는 데 오래 걸려서 먼저 넣어요</text>
+</svg>
