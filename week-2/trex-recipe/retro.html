@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T_REX 순대 – 6,600만 년 숙성 상상 레시피</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+  <style>
+    :root {
+      --blue: #0f00ff;
+      --black: #000;
+      --white: #fff;
+      --pixel: "Galmuri11", "Galmuri9", "DungGeunMo", "Courier New", monospace;
+      --sans: "Helvetica Neue", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black); color: var(--white);
+      font-family: var(--sans); font-size: 22px; line-height: 1.6;
+      word-break: keep-all; overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    ::selection { background: var(--blue); color: var(--white); }
+
+    /* ---------- 흐르는 띠 ---------- */
+    .ticker {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+      background: var(--black); border-bottom: 1px solid var(--white);
+      height: 62px; overflow: hidden; display: flex; align-items: center;
+    }
+    .ticker-track {
+      display: flex; white-space: nowrap; font-family: var(--pixel); font-size: 18px;
+      animation: slide 22s linear infinite;
+    }
+    .ticker-track span { padding-right: 16px; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+
+    /* ---------- 오른쪽 고정 메뉴 ---------- */
+    .menu {
+      position: fixed; top: 96px; right: 48px; z-index: 20;
+      display: flex; flex-direction: column; align-items: flex-end;
+      font-size: 34px; line-height: 1.38; font-weight: 500; text-transform: uppercase;
+      mix-blend-mode: difference;
+    }
+    .menu a:hover { font-family: var(--pixel); }
+
+    /* ---------- 히어로 ---------- */
+    .hero {
+      min-height: 100vh; padding: 140px 24px 80px;
+      display: grid; place-items: center; position: relative;
+    }
+    .hero > * { grid-area: 1 / 1; }
+    .hero-square {
+      width: min(380px, 70vw); aspect-ratio: 1;
+      background: var(--blue); overflow: hidden;
+    }
+    .duo { position: relative; background: var(--blue); overflow: hidden; }
+    .duo img { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; opacity: .9; transition: filter .4s, mix-blend-mode .4s; }
+    .duo:hover img { filter: none; mix-blend-mode: normal; opacity: 1; }
+    .hero-text { position: relative; text-align: center; }
+    .hero-text .hello { font-size: clamp(30px, 5vw, 48px); font-weight: 400; text-transform: uppercase; }
+    .hero-text h1 {
+      font-family: var(--pixel); font-weight: 400;
+      font-size: clamp(56px, 11vw, 104px); line-height: 1.05; margin: 4px 0 56px;
+    }
+    .hero-text .tag { font-size: clamp(28px, 4.6vw, 44px); line-height: 1.38; text-transform: uppercase; }
+    .glitch { font-family: var(--pixel); }
+
+    /* ---------- 하단 원/박스 ---------- */
+    .badges { display: flex; justify-content: space-between; align-items: flex-end; max-width: 900px; margin: 0 auto; padding: 0 24px; }
+    .ring {
+      width: 116px; height: 116px; border: 1px solid var(--white); border-radius: 50%;
+      display: grid; place-items: center; text-align: center; font-size: 15px; line-height: 1.3;
+      animation: spin 18s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .box {
+      border: 1px solid var(--white); padding: 14px 22px; text-align: center;
+      font-size: 18px; line-height: 1.4; text-transform: uppercase;
+    }
+
+    /* ---------- 본문 ---------- */
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 120px 0; }
+    .prose p { margin-bottom: 1.4em; font-size: 28px; line-height: 1.5; }
+    .prose em { font-style: italic; }
+    .title {
+      font-size: clamp(34px, 5.6vw, 52px); font-weight: 400; line-height: 1.15;
+      text-transform: uppercase; text-align: center; margin-bottom: 64px;
+    }
+
+    /* ---------- 숫자 박스 ---------- */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--white); border-left: 1px solid var(--white); max-width: 1000px; margin: 0 auto; }
+    .stat { border-right: 1px solid var(--white); border-bottom: 1px solid var(--white); padding: 28px 24px; transition: background .2s; }
+    .stat:hover { background: var(--blue); }
+    .stat .k { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; }
+    .stat .v { font-family: var(--pixel); font-size: 38px; line-height: 1.2; margin: 10px 0; }
+    .stat .n { font-size: 16px; line-height: 1.5; opacity: .85; }
+
+    /* ---------- 재료 거품 ---------- */
+    .bubbles {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 6px; max-width: 1000px; margin: 0 auto;
+    }
+    .bubble {
+      background: var(--blue); border-radius: 50%; display: grid; place-items: center;
+      text-align: center; padding: 16px; font-size: 14px; line-height: 1.35; text-transform: uppercase;
+      transition: transform .3s cubic-bezier(.3, 1.6, .5, 1);
+    }
+    .bubble:hover { transform: scale(1.1); }
+    .bubble b { display: block; font-family: var(--pixel); font-weight: 400; font-size: 17px; margin-bottom: 2px; }
+    .s1 { width: 220px; height: 220px; } .s2 { width: 170px; height: 170px; }
+    .s3 { width: 130px; height: 130px; } .s4 { width: 105px; height: 105px; font-size: 12px; }
+    .equip { margin-top: 64px; text-align: center; font-size: 20px; }
+    .equip span { display: inline-block; border: 1px solid var(--white); padding: 6px 16px; margin: 6px 4px; }
+    .serving { text-align: center; margin-top: 40px; font-family: var(--pixel); font-size: 24px; }
+
+    /* ---------- 단계 ---------- */
+    .step { display: grid; grid-template-columns: 340px 1fr; gap: 56px; align-items: start; max-width: 1000px; margin: 0 auto 120px; padding: 0 24px; }
+    .step:last-child { margin-bottom: 0; }
+    .step .duo { aspect-ratio: 1; }
+    .step .no { font-family: var(--pixel); font-size: 72px; line-height: 1; color: var(--blue); -webkit-text-stroke: 1px var(--white); }
+    .step h3 { font-size: 38px; font-weight: 400; text-transform: uppercase; line-height: 1.2; margin: 12px 0 24px; }
+    .step li { list-style: none; position: relative; padding-left: 36px; margin-bottom: 14px; font-size: 20px; line-height: 1.55; }
+    .step li::before { content: "▶"; position: absolute; left: 0; top: 2px; font-size: 14px; color: var(--blue); font-family: var(--pixel); }
+    .step li b { font-weight: 600; }
+    .hint { text-align: center; font-family: var(--pixel); font-size: 15px; margin-bottom: 64px; opacity: .7; }
+
+    /* ---------- 남은 부위 ---------- */
+    .logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px 64px; max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+    .logo { text-align: center; width: 140px; }
+    .logo .i { font-size: 48px; filter: grayscale(1) brightness(1.6); transition: filter .3s; }
+    .logo:hover .i { filter: none; }
+    .logo h4 { font-family: var(--pixel); font-weight: 400; font-size: 20px; margin: 8px 0 4px; }
+    .logo p { font-size: 14px; line-height: 1.45; opacity: .8; }
+
+    /* ---------- 주의 / 푸터 ---------- */
+    .warn { background: var(--blue); padding: 100px 24px; text-align: center; }
+    .warn .big { font-family: var(--pixel); font-size: clamp(40px, 8vw, 88px); line-height: 1.1; }
+    .warn ul { list-style: none; max-width: 760px; margin: 48px auto 0; font-size: 22px; }
+    .warn li { border-top: 1px solid var(--white); padding: 18px 0; }
+    .warn li:last-child { border-bottom: 1px solid var(--white); }
+    footer { padding: 48px 24px 80px; text-align: center; font-size: 14px; text-transform: uppercase; opacity: .7; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track, .ring { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+    @media (max-width: 760px) {
+      body { font-size: 18px; }
+      .menu { top: 76px; right: 16px; font-size: 20px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .step { grid-template-columns: 1fr; gap: 24px; }
+      .prose p { font-size: 22px; }
+      .s1 { width: 160px; height: 160px; } .s2 { width: 130px; height: 130px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span>
+      <span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span><span>$TREX 순대 지금 삶는 중!</span>
+    </div>
+  </div>
+
+  <nav class="menu">
+    <a href="#top">Home</a>
+    <a href="#ingredients">재료</a>
+    <a href="#steps">레시피</a>
+    <a href="#safety">주의</a>
+  </nav>
+
+  <!-- 히어로 -->
+  <header class="hero" id="top">
+    <div class="hero-square duo"><img src="images/trex-thumbnail.png" alt="도마 위에 썬 티라노사우루스 순대와 거대한 넓적다리뼈"></div>
+    <div class="hero-text">
+      <p class="hello">인사하세요</p>
+      <h1>T_REX 순대</h1>
+      <p class="tag">6,600만 년 전 <span class="glitch">공룡</span>으로<br>만든 상상 순대</p>
+    </div>
+  </header>
+
+  <div class="badges">
+    <div class="ring">80~100<br>인분</div>
+    <div class="box">순대<br>1조각 =<br>1끼</div>
+  </div>
+
+  <!-- 소개 -->
+  <section>
+    <div class="wrap prose">
+      <p>순대는 오랫동안 돼지 창자로 만들어 왔습니다. 그런데 만약 창자가 대창보다 굵고, 선지가 600리터나 있다면?</p>
+      <p>이 질문에 답하기 위해 저는 <em>티라노사우루스</em>로 순대를 만드는 상상을 해 보았습니다.</p>
+      <p>고생물학에서 추정하는 몸 구조를 바탕으로 했습니다. 레시피는 딱 하나의 원칙을 따릅니다. 모든 것을 크게, 그리고 완전히 익힌다.</p>
+      <p>단순한 전제지만, 아주 아주 이상해질 여지가 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- 해부학 -->
+  <section>
+    <h2 class="title">손질 전에 알아둘<br>티라노 해부학</h2>
+    <div class="stats">
+      <div class="stat"><p class="k">몸길이 / 무게</p><p class="v">12M / 9T</p><p class="n">크레인과 작업 인원이 필요해요.</p></div>
+      <div class="stat"><p class="k">혈액량</p><p class="v">600L</p><p class="n">체중의 약 7%. 선지가 사실상 무제한.</p></div>
+      <div class="stat"><p class="k">창자 굵기</p><p class="v">10~15CM</p><p class="n">대창보다 굵은 순대가 돼요.</p></div>
+      <div class="stat"><p class="k">근육</p><p class="v">수백 KG</p><p class="n">꼬리 근육만 수백 kg. 곱게 다지세요.</p></div>
+      <div class="stat"><p class="k">맛</p><p class="v">타조?</p><p class="n">새와 가까운 친척이라 타조·칠면조 다리살 맛으로 추정.</p></div>
+      <div class="stat"><p class="k">식성</p><p class="v">최상위</p><p class="n">잡내와 기생충 위험. 향신료 넉넉히, 완전히 익히기.</p></div>
+    </div>
+  </section>
+
+  <!-- 재료 -->
+  <section id="ingredients">
+    <h2 class="title">$TREX 순대에<br>들어가는 것들</h2>
+    <div class="bubbles">
+      <div class="bubble s2"><div><b>소장</b>10M</div></div>
+      <div class="bubble s3"><div><b>굵은소금</b>5KG</div></div>
+      <div class="bubble s1"><div><b>꼬리살</b>15KG<br>가장 기름진 부위</div></div>
+      <div class="bubble s4"><div><b>밀가루</b>3KG</div></div>
+      <div class="bubble s2"><div><b>선지</b>10L</div></div>
+      <div class="bubble s3"><div><b>당면</b>4KG</div></div>
+      <div class="bubble s4"><div><b>식초</b>2L</div></div>
+      <div class="bubble s3"><div><b>찹쌀</b>3KG</div></div>
+      <div class="bubble s2"><div><b>숙주·양배추</b>4KG · 3통</div></div>
+      <div class="bubble s4"><div><b>부추</b>1.5KG</div></div>
+      <div class="bubble s4"><div><b>대파</b>2단</div></div>
+      <div class="bubble s1"><div><b>양념</b>마늘 1KG · 생강 300G<br>된장 500G · 소금 300G<br>국간장 300ML · 참기름 500ML<br>후추 100G</div></div>
+      <div class="bubble s3"><div><b>향신료</b>월계수 · 정향<br>팔각 약간</div></div>
+    </div>
+    <div class="equip">
+      <span>크레인</span><span>체인톱</span><span>대형 작업대</span><span>소방호스</span><span>200L 솥 × 3</span><span>야외 버너</span>
+    </div>
+    <p class="serving">창자 10M = 순대 80~100인분</p>
+  </section>
+
+  <!-- 단계 -->
+  <section id="steps">
+    <h2 class="title">순대를 만드는<br>6단계</h2>
+    <p class="hint">[ 사진에 마우스를 올리면 원래 색이 보여요 ]</p>
+
+    <article class="step">
+      <div class="duo"><img src="images/trex-step1.png" alt="크레인으로 티라노를 들어 올리고 창자를 꺼내는 모습" loading="lazy"></div>
+      <div>
+        <p class="no">01</p>
+        <h3>해체와 창자 꺼내기</h3>
+        <ul>
+          <li><b>방혈.</b> 목의 경동맥 쪽을 절개하고 꼬리를 크레인으로 들어 올려 피를 받아요. 선지용 10L는 소금을 넣고 저어 굳지 않게 해요.</li>
+          <li><b>복부 절개.</b> 배의 복늑골(gastralia)을 체인톱으로 먼저 잘라내야 내장에 손이 닿아요.</li>
+          <li><b>창자 분리.</b> 소장 앞쪽부터 10m를 잘라요. 뼛조각이 남아 있을 수 있으니 두꺼운 장갑을 끼세요.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="duo"><img src="images/trex-step2.png" alt="대형 대야에서 호스와 대나무 막대로 창자를 씻는 모습" loading="lazy"></div>
+      <div>
+        <p class="no">02</p>
+        <h3>창자 손질</h3>
+        <ul>
+          <li><b>내용물 빼기.</b> 소방호스로 물을 흘려 내용물을 밀어내고 체로 걸러요.</li>
+          <li><b>소금 문지르기.</b> 굵은소금을 뿌리고 두 사람이 양쪽에서 10분간 주물러요.</li>
+          <li><b>밀가루 세척.</b> 밀가루로 한 번 더 주물러 기름기를 빼요.</li>
+          <li><b>뒤집기.</b> 긴 대나무 막대로 뒤집고 안쪽 지방과 막을 걷어내요.</li>
+          <li><b>식초물.</b> 물 50L에 식초 2L를 풀어 1시간 담가요.</li>
+          <li><b>헹구기.</b> 원래대로 뒤집어 안팎을 헹구고, 구멍 난 곳은 잘라내요.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="duo"><img src="images/trex-step3.png" alt="다진 고기, 당면, 찹쌀, 채소, 선지와 양념을 준비한 모습" loading="lazy"></div>
+      <div>
+        <p class="no">03</p>
+        <h3>소 만들기</h3>
+        <ul>
+          <li><b>꼬리살.</b> 힘줄을 제거하고 업소용 민서기로 두 번 갈아요.</li>
+          <li><b>당면.</b> 삶아서 찬물에 헹구고 3cm로 잘라요.</li>
+          <li><b>채소.</b> 숙주와 양배추는 데쳐 물기를 짜고 다져요. 부추와 대파도 잘게 썰어요.</li>
+          <li><b>선지.</b> 체에 걸러 덩어리를 없애요.</li>
+          <li><b>섞기.</b> 모든 재료와 양념을 넣고 여러 명이 10분 이상 치대요.</li>
+          <li><b>간 보기.</b> 한 숟가락 익혀 맛보고 된장과 향신료로 조절해요.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="duo"><img src="images/trex-step4.png" alt="업소용 스터퍼로 속을 채우고 끈으로 칸을 묶는 모습" loading="lazy"></div>
+      <div>
+        <p class="no">04</p>
+        <h3>속 채우기</h3>
+        <ul>
+          <li>창자 한쪽 끝을 굵은 면 끈으로 단단히 묶어요.</li>
+          <li>업소용 스터퍼나 큰 국자로 소를 넣어요.</li>
+          <li>손으로 훑어 내리며 <b>70%만</b> 채워요. 굵을수록 잘 터져요.</li>
+          <li><b>50cm마다</b> 끈으로 묶어 칸을 나눠요.</li>
+          <li>꼬치로 군데군데 구멍을 내 공기를 빼요.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="duo"><img src="images/trex-step5.png" alt="큰 솥에서 삶으며 탐침 온도계로 중심 온도를 재는 모습" loading="lazy"></div>
+      <div>
+        <p class="no">05</p>
+        <h3>삶기</h3>
+        <ul>
+          <li>200L 솥에 물, 대파, 통후추, 된장, 월계수잎, 팔각을 넣고 끓여요.</li>
+          <li>끓으면 불을 줄여 <b>85~90°C</b>를 유지해요.</li>
+          <li>지름이 10cm가 넘어 <b>1시간 30분~2시간</b> 삶아요.</li>
+          <li>탐침 온도계로 <b>중심 온도 75°C 이상</b>을 확인해요.</li>
+          <li>20분 식힌 뒤 썰어요. 한 조각이 한 끼예요.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="step">
+      <div class="duo"><img src="images/trex-step6.png" alt="도마 위에 썬 순대와 넓적다리뼈, 소금장과 막장을 곁들인 모습" loading="lazy"></div>
+      <div>
+        <p class="no">06</p>
+        <h3>곁들이기</h3>
+        <ul>
+          <li><b>소금장.</b> 소금 + 후추 + 고춧가루</li>
+          <li><b>막장.</b> 된장 + 고추장 + 참기름 + 마늘</li>
+          <li>남은 뼈로 <b>티라노 사골 순대국</b>을. 넓적다리뼈는 1m가 넘으니 솥에 맞게 잘라요.</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- 남은 부위 -->
+  <section>
+    <h2 class="title">남은 부위로<br>만들 수 있는 것</h2>
+    <div class="logos">
+      <div class="logo"><div class="i">🩸</div><h4>혈액</h4><p>나머지 590L로 선지해장국 수백 그릇</p></div>
+      <div class="logo"><div class="i">🫀</div><h4>간</h4><p>순대 곁들임용 간 수십 kg</p></div>
+      <div class="logo"><div class="i">🍖</div><h4>다리살</h4><p>스테이크나 육포</p></div>
+      <div class="logo"><div class="i">🦖</div><h4>꼬리</h4><p>소꼬리 수백 배 꼬리찜</p></div>
+      <div class="logo"><div class="i">🍗</div><h4>앞다리</h4><p>약 1m. 통째로 구이</p></div>
+    </div>
+  </section>
+
+  <!-- 주의 -->
+  <section class="warn" id="safety">
+    <p class="big">주의!</p>
+    <ul>
+      <li>해체는 무게 때문에 위험해요. 크레인 기사와 숙련된 인원이 함께하세요.</li>
+      <li>선지와 날고기는 바로 냉장하세요. 냉장 트럭을 준비하면 좋아요.</li>
+      <li>중심 온도 75°C 이상을 꼭 확인하세요.</li>
+    </ul>
+  </section>
+
+  <footer>T_REX 순대 · 상상 레시피 · 실제 조리법이 아닙니다</footer>
+
+</body>
+</html>
