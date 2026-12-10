@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026년 11월 지출 대시보드</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f6f7f9;
+    --surface-1: #ffffff;
+    --border: #e6e8eb;
+    --grid: #eeeff1;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --accent: #257de0;
+    --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600;
+    --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #111111;
+      --surface-1: #191919;
+      --border: #2c2c2c;
+      --grid: #262626;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --accent: #338ced;
+      --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05;
+      --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font-family: "Pretendard", "맑은 고딕", "Malgun Gothic", -apple-system, sans-serif;
+    font-size: 14px; line-height: 1.5;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--text-secondary); margin: 0; }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  h2 { font-size: 15px; margin: 0 0 4px; }
+  .hint { color: var(--text-secondary); font-size: 12px; margin: 0 0 16px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi .label { color: var(--text-secondary); font-size: 12px; }
+  .kpi .value { font-size: 24px; font-weight: 700; margin-top: 2px; }
+  .kpi .note { color: var(--text-secondary); font-size: 12px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  /* 카테고리 비율 */
+  .strip { display: flex; gap: 2px; height: 28px; margin-bottom: 18px; }
+  .strip div { height: 100%; }
+  .strip div:first-child { border-radius: 4px 0 0 4px; }
+  .strip div:last-child { border-radius: 0 4px 4px 0; }
+  .cat-list { list-style: none; margin: 0; padding: 0; }
+  .cat-row {
+    display: grid; grid-template-columns: 92px 1fr 52px 96px; align-items: center;
+    gap: 10px; padding: 5px 0; cursor: default;
+  }
+  .cat-name { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .track { height: 10px; }
+  .bar { height: 100%; border-radius: 0 4px 4px 0; }
+  .pct { text-align: right; font-weight: 600; }
+  .amt { text-align: right; color: var(--text-secondary); }
+  .cat-row.dim { opacity: .35; }
+  .strip div.dim { opacity: .35; }
+
+  /* TOP 3 */
+  .top3 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .top3 li {
+    display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center;
+    padding: 14px; border: 1px solid var(--border); border-radius: 10px;
+  }
+  .rank {
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 700; background: var(--grid);
+  }
+  .top3 .what { font-weight: 600; }
+  .top3 .meta { color: var(--text-secondary); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .top3 .money { text-align: right; }
+  .top3 .money b { font-size: 18px; display: block; }
+  .top3 .money span { color: var(--text-secondary); font-size: 12px; }
+
+  /* 날짜별 흐름 */
+  .flow-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--text-secondary); font: inherit;
+    font-size: 13px; padding: 4px 12px; border-radius: 6px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--grid); color: var(--text-primary); font-weight: 600; }
+  .chart-box { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .axis text { fill: var(--text-secondary); font-size: 11px; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .baseline { stroke: var(--text-secondary); stroke-width: 1; opacity: .5; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.12); font-size: 12px; min-width: 200px;
+    opacity: 0; transition: opacity .1s; z-index: 5;
+  }
+  .tip .t-head { font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 12px; }
+  .tip .t-row { display: flex; justify-content: space-between; gap: 12px; color: var(--text-secondary); }
+  .tip .t-row span:first-child { display: flex; align-items: center; gap: 6px; }
+
+  /* 전체 내역 */
+  details { margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--text-secondary); font-weight: 600; }
+  td.r, th.r { text-align: right; }
+
+  .foot { color: var(--text-secondary); font-size: 12px; margin-top: 20px; }
+
+  /* 범인 & 작전 */
+  .brief { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .eyebrow { font-size: 15px; font-weight: 700; margin: 0 0 14px; }
+  .culprit-main { display: flex; gap: 14px; align-items: flex-start; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .mugshot {
+    flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 26px; background: var(--grid);
+  }
+  .culprit-main .label { color: var(--text-secondary); font-size: 12px; }
+  .culprit-main .name { font-size: 18px; font-weight: 700; }
+  .culprit-main .amount { font-size: 22px; font-weight: 700; }
+  .culprit-main .why { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+  .accomplices { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .accomplices li { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: baseline; font-size: 13px; }
+  .accomplices .tag { color: var(--text-secondary); font-size: 12px; }
+  .accomplices .who { font-weight: 600; }
+  .accomplices .desc { color: var(--text-secondary); font-size: 12px; }
+  .accomplices .amt2 { font-weight: 600; white-space: nowrap; }
+  .plans { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .plans li { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: start; }
+  .plans .no {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 13px;
+  }
+  .plans .title { font-weight: 600; }
+  .plans .how { color: var(--text-secondary); font-size: 12px; }
+  .plans .save { text-align: right; font-weight: 700; white-space: nowrap; }
+  .plans .save span { display: block; color: var(--text-secondary); font-size: 11px; font-weight: 400; }
+  .plan-total {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  }
+  .plan-total b { font-size: 18px; }
+  .plan-total span { color: var(--text-secondary); font-size: 12px; }
+
+  @media (max-width: 820px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid2, .brief { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>2026년 11월 지출 대시보드</h1>
+    <p class="sub">월 1억 원 지출을 가정한 예시 데이터 · budget.xlsx 기준</p>
+  </header>
+
+  <div class="brief">
+    <section class="card" aria-labelledby="culprit-title">
+      <h2 class="eyebrow" id="culprit-title">🔍 이번 달 돈이 샌 범인</h2>
+      <div class="culprit-main">
+        <div class="mugshot" aria-hidden="true">🏠</div>
+        <div>
+          <div class="label">주범</div>
+          <div class="name" id="c-name"></div>
+          <div class="amount num" id="c-amt"></div>
+          <div class="why" id="c-why"></div>
+        </div>
+      </div>
+      <ul class="accomplices" id="accomplices"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="plan-title">
+      <h2 class="eyebrow" id="plan-title">🎯 다음 달 작전 3가지</h2>
+      <ol class="plans" id="plans"></ol>
+      <div class="plan-total">
+        <span id="plan-next"></span>
+        <div class="num">예상 절감 <b id="plan-sum"></b></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="label">총 지출</div><div class="value num" id="k-total"></div><div class="note" id="k-total-note"></div></div>
+    <div class="card kpi"><div class="label">일평균 지출</div><div class="value num" id="k-avg"></div><div class="note">30일 기준</div></div>
+    <div class="card kpi"><div class="label">가장 많이 쓴 날</div><div class="value num" id="k-maxday"></div><div class="note num" id="k-maxday-note"></div></div>
+    <div class="card kpi"><div class="label">가장 큰 카테고리</div><div class="value" id="k-topcat"></div><div class="note num" id="k-topcat-note"></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>카테고리별 비율</h2>
+      <p class="hint">항목에 마우스를 올리면 막대에서 해당 카테고리가 강조됩니다.</p>
+      <div class="strip" id="strip" role="img" aria-label="카테고리별 지출 비율 막대"></div>
+      <ul class="cat-list" id="cat-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>가장 큰 지출 TOP 3</h2>
+      <p class="hint">한 건 기준 금액이 가장 큰 결제입니다.</p>
+      <ol class="top3" id="top3"></ol>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="flow-head">
+      <div>
+        <h2 id="flow-title">날짜별 지출 흐름</h2>
+        <p class="hint" id="flow-hint">막대에 마우스를 올리면 그날의 지출 내역이 보입니다.</p>
+      </div>
+      <div class="seg" role="group" aria-label="보기 방식">
+        <button type="button" data-mode="daily" aria-pressed="true">일별</button>
+        <button type="button" data-mode="cum" aria-pressed="false">누적</button>
+      </div>
+    </div>
+    <div class="chart-box" id="chart-box">
+      <svg id="flow" viewBox="0 0 1000 300" role="img" aria-labelledby="flow-title"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+
+    <details>
+      <summary>전체 지출 내역 표로 보기 (<span id="row-count"></span>건)</summary>
+      <table>
+        <thead><tr><th>날짜</th><th>사용처</th><th>카테고리</th><th class="r">금액</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </details>
+  </section>
+
+  <p class="foot">※ 실제 통계가 아닌 예시 데이터입니다. 서울 거주 4인 가구, 2026년 11월을 가정했습니다.</p>
+</div>
+
+<script>
+const CATS = [
+  ["주거", "--c1"], ["자녀교육", "--c2"], ["식생활", "--c3"], ["교통", "--c4"],
+  ["여가·건강", "--c5"], ["쇼핑·미용", "--c6"], ["관계", "--c7"], ["금융·기타", "--c8"]
+];
+const COLOR = Object.fromEntries(CATS.map(([n, v]) => [n, `var(${v})`]));
+
+// [일, 사용처, 카테고리, 금액] — budget.xlsx '지출내역' 시트와 동일
+const DATA = [
+  [1,"한우 오마카세","식생활",850000],[1,"퍼스널 트레이닝 (PT)","여가·건강",1000000],
+  [1,"필라테스","여가·건강",500000],[1,"부모님 용돈","관계",2000000],
+  [1,"배우자 부모님 용돈","관계",2000000],[2,"백화점 식품관","식생활",650000],
+  [2,"골프 라운딩 (그린피·캐디피)","여가·건강",1200000],[3,"수학학원 (첫째)","자녀교육",1500000],
+  [3,"영어학원 (둘째)","자녀교육",1200000],[4,"승마 레슨","자녀교육",1000000],
+  [4,"주니어 골프 레슨","자녀교육",600000],[5,"국제학교 학비","자녀교육",7000000],
+  [5,"헤어숍","쇼핑·미용",400000],[6,"피아노 레슨","자녀교육",400000],
+  [6,"주유소","교통",350000],[7,"과학 개인과외","자녀교육",1300000],
+  [7,"논술 과외","자녀교육",1000000],[7,"결혼식 축의금","관계",500000],
+  [8,"프렌치 파인다이닝","식생활",1200000],[8,"명품 가방","쇼핑·미용",4500000],
+  [9,"프리미엄 마트","식생활",580000],[9,"골프 라운딩 (그린피·캐디피)","여가·건강",1300000],
+  [9,"동물병원","금융·기타",500000],[10,"입주 가사도우미 급여","주거",3500000],
+  [10,"운전기사 급여","교통",4000000],[11,"골프 레슨","여가·건강",1000000],
+  [12,"와인샵","식생활",1200000],[12,"종합건강검진","여가·건강",1000000],
+  [13,"스시 오마카세","식생활",900000],[13,"거래처 접대","관계",1800000],
+  [14,"거실 소파 교체 (가구 매장)","주거",2200000],[14,"조의금","관계",500000],
+  [15,"수입차 리스료 (세단)","교통",2800000],[15,"수입차 리스료 (SUV)","교통",2200000],
+  [16,"백화점 식품관","식생활",620000],[16,"백화점 의류","쇼핑·미용",1500000],
+  [17,"연말 하와이 항공권 (비즈니스 4인)","여가·건강",6000000],[17,"연말 하와이 호텔 예약금","여가·건강",3000000],
+  [18,"차량 정비","교통",500000],[18,"최고경영자과정 수강료","금융·기타",2000000],
+  [19,"주유소","교통",350000],[19,"네일숍","쇼핑·미용",200000],
+  [20,"호텔 뷔페 (가족)","식생활",650000],[20,"아동복지단체 기부","관계",1000000],
+  [20,"장학재단 후원","관계",500000],[21,"공기청정기 구매","주거",800000],
+  [21,"뮤지컬 VIP석 4매","여가·건강",600000],[22,"이탈리안 레스토랑","식생활",700000],
+  [22,"반려동물 사료·용품","금융·기타",300000],[23,"한우 정육점","식생활",400000],
+  [23,"골프 라운딩 (그린피·캐디피)","여가·건강",1500000],[24,"에스테틱","쇼핑·미용",600000],
+  [25,"주택담보대출 이자","주거",12000000],[25,"아파트 관리비","주거",1200000],
+  [25,"종신보험료","금융·기타",1500000],[25,"실손보험료","금융·기타",500000],
+  [25,"연금보험료","금융·기타",1000000],[25,"휴대폰 요금 (4인)","금융·기타",350000],
+  [25,"OTT·음악 구독","금융·기타",150000],[26,"피부과 시술","여가·건강",800000],
+  [26,"동창 모임","관계",1200000],[27,"서점","여가·건강",200000],
+  [27,"거래처 연말 선물","관계",1000000],[28,"중식당 코스요리","식생활",700000],
+  [29,"프리미엄 마트","식생활",250000],[29,"구두","쇼핑·미용",1000000],
+  [30,"재산세·종부세 적립","주거",2500000],[30,"주차 정기권","교통",300000],
+  [30,"세무사 수수료","금융·기타",1000000],[30,"자산관리(PB) 수수료","금융·기타",500000]
+].map(([d, place, cat, amt]) => ({ d, place, cat, amt }));
+
+const won = n => n.toLocaleString("ko-KR") + "원";
+const man = n => {                       // 12,000,000 -> "1,200만원", 100,000,000 -> "1억원"
+  if (n >= 1e8 && n % 1e8 === 0) return (n / 1e8) + "억원";
+  return Math.round(n / 1e4).toLocaleString("ko-KR") + "만원";
+};
+const el = (tag, attrs = {}, text) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+};
+const svgEl = (tag, attrs = {}, text) => {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+const TOTAL = DATA.reduce((s, r) => s + r.amt, 0);
+const DAYS = Array.from({ length: 30 }, (_, i) => i + 1);
+const byDay = DAYS.map(d => DATA.filter(r => r.d === d));
+const daySum = byDay.map(rows => rows.reduce((s, r) => s + r.amt, 0));
+const catSum = CATS.map(([n]) => ({ name: n, amt: DATA.filter(r => r.cat === n).reduce((s, r) => s + r.amt, 0) }));
+
+/* ---------- 범인 & 작전 ---------- */
+{
+  const sumOf = f => DATA.filter(f).reduce((s, r) => s + r.amt, 0);
+  const pct = n => (n / TOTAL * 100).toFixed(1) + "%";
+
+  // 주범: 한 건으로 가장 큰 결제
+  const top = [...DATA].sort((a, b) => b.amt - a.amt)[0];
+  const topDay = daySum[top.d - 1];
+  document.getElementById("c-name").textContent = top.place;
+  document.getElementById("c-amt").textContent = `${man(top.amt)} · 총 지출의 ${pct(top.amt)}`;
+  document.getElementById("c-why").textContent =
+    `결제 한 건이 한 달 지출의 8분의 1을 가져갔습니다. 11월 ${top.d}일 하루에만 ${man(topDay)}이 빠져나간 것도 이 때문입니다.`;
+
+  // 공범들
+  const trip = DATA.filter(r => r.place.startsWith("연말 하와이"));
+  const tripAmt = trip.reduce((s, r) => s + r.amt, 0);
+  const luxury = sumOf(r => ["명품 가방", "백화점 의류", "구두"].includes(r.place));
+  const bag = DATA.find(r => r.place === "명품 가방").amt;
+  const DINING = ["한우 오마카세", "프렌치 파인다이닝", "스시 오마카세", "호텔 뷔페 (가족)", "이탈리안 레스토랑", "중식당 코스요리"];
+  const dineRows = DATA.filter(r => DINING.includes(r.place));
+  const golfRows = DATA.filter(r => r.place.startsWith("골프 라운딩"));
+  const dineAmt = dineRows.reduce((s, r) => s + r.amt, 0);
+  const golfAmt = golfRows.reduce((s, r) => s + r.amt, 0);
+
+  const acc = [
+    ["공범 1", "하와이 여행 예약", `11월 ${trip[0].d}일 하루에 항공권과 호텔을 한꺼번에 결제`, tripAmt],
+    ["공범 2", "명품·의류 쇼핑", `명품 가방 한 건이 ${man(bag)}`, luxury],
+    ["상습범", "외식·골프 라운딩", `외식 ${dineRows.length}번, 라운딩 ${golfRows.length}번. 한 번은 작아 보여도 쌓이면 큽니다`, dineAmt + golfAmt],
+  ];
+  const ul = document.getElementById("accomplices");
+  acc.forEach(([tag, who, desc, amt]) => {
+    const li = el("li");
+    const mid = el("div");
+    mid.append(el("div", { class: "who" }, who), el("div", { class: "desc" }, desc));
+    li.append(el("span", { class: "tag" }, tag), mid, el("span", { class: "amt2 num" }, man(amt)));
+    ul.append(li);
+  });
+
+  // 작전 (절감액 계산 근거는 how 문구에 명시)
+  const LOAN = 3e9, RATE_CUT = 0.005;                       // 가정: 대출 30억, 금리 0.5%p 인하
+  const loanSave = LOAN * RATE_CUT / 12;
+  const LUX_CAP = 4000000;                                   // 명품·의류 월 한도
+  const luxSave = Math.max(0, luxury - LUX_CAP);
+  const dineAvg = dineAmt / dineRows.length, golfAvg = golfAmt / golfRows.length;
+  const habitSave = Math.round((dineAvg + golfAvg) / 1e4) * 1e4;
+
+  const plans = [
+    ["대출 금리 재협상 또는 일부 상환",
+     `대출 30억 원 가정. 금리를 0.5%p만 낮춰도 매달 이자가 줄어듭니다.`, loanSave],
+    ["명품·의류는 월 한도 400만 원",
+     `이번 달 ${man(luxury)} → 한도를 넘는 건 다음 달로 미루기`, luxSave],
+    ["외식·골프 라운딩 한 번씩 줄이기",
+     `외식 평균 ${man(dineAvg)} + 라운딩 평균 ${man(golfAvg)}`, habitSave],
+  ];
+  const ol = document.getElementById("plans");
+  plans.forEach(([title, how, save], i) => {
+    const li = el("li");
+    const mid = el("div");
+    mid.append(el("div", { class: "title" }, title), el("div", { class: "how" }, how));
+    const s = el("div", { class: "save num" }, "−" + man(save));
+    s.append(el("span", {}, "매달"));
+    li.append(el("div", { class: "no" }, String(i + 1)), mid, s);
+    ol.append(li);
+  });
+  const saveSum = loanSave + luxSave + habitSave;
+  document.getElementById("plan-sum").textContent = man(saveSum);
+  document.getElementById("plan-next").textContent = `다음 달 예상 지출 약 ${man(TOTAL - saveSum)}`;
+}
+
+/* ---------- KPI ---------- */
+const maxDayIdx = daySum.indexOf(Math.max(...daySum));
+const topCat = [...catSum].sort((a, b) => b.amt - a.amt)[0];
+document.getElementById("k-total").textContent = man(TOTAL);
+document.getElementById("k-total-note").textContent = `${DATA.length}건 결제`;
+document.getElementById("k-avg").textContent = man(TOTAL / 30);
+document.getElementById("k-maxday").textContent = `11월 ${maxDayIdx + 1}일`;
+document.getElementById("k-maxday-note").textContent = `${man(daySum[maxDayIdx])} · ${byDay[maxDayIdx].length}건`;
+document.getElementById("k-topcat").textContent = topCat.name;
+document.getElementById("k-topcat-note").textContent = `${man(topCat.amt)} · ${(topCat.amt / TOTAL * 100).toFixed(1)}%`;
+
+/* ---------- 카테고리별 비율 ---------- */
+const strip = document.getElementById("strip");
+const list = document.getElementById("cat-list");
+const maxCat = Math.max(...catSum.map(c => c.amt));
+catSum.forEach(c => {                         // 막대: 고정 순서 (색 = 카테고리)
+  const seg = el("div", { "data-cat": c.name, title: `${c.name} ${(c.amt / TOTAL * 100).toFixed(1)}%` });
+  seg.style.flex = c.amt; seg.style.background = COLOR[c.name];
+  strip.append(seg);
+});
+[...catSum].sort((a, b) => b.amt - a.amt).forEach(c => {   // 목록: 금액순
+  const li = el("li", { class: "cat-row", "data-cat": c.name });
+  const name = el("span", { class: "cat-name" });
+  const dot = el("span", { class: "dot" }); dot.style.background = COLOR[c.name];
+  name.append(dot, document.createTextNode(c.name));
+  const track = el("span", { class: "track" });
+  const bar = el("span", { class: "bar" });
+  bar.style.display = "block"; bar.style.width = (c.amt / maxCat * 100) + "%"; bar.style.background = COLOR[c.name];
+  track.append(bar);
+  li.append(name, track,
+    el("span", { class: "pct num" }, (c.amt / TOTAL * 100).toFixed(1) + "%"),
+    el("span", { class: "amt num" }, man(c.amt)));
+  li.addEventListener("mouseenter", () => highlight(c.name));
+  li.addEventListener("mouseleave", () => highlight(null));
+  list.append(li);
+});
+function highlight(cat) {
+  document.querySelectorAll("#strip div, .cat-row").forEach(n =>
+    n.classList.toggle("dim", cat !== null && n.dataset.cat !== cat));
+}
+
+/* ---------- TOP 3 ---------- */
+const top3 = document.getElementById("top3");
+[...DATA].sort((a, b) => b.amt - a.amt).slice(0, 3).forEach((r, i) => {
+  const li = el("li");
+  const body = el("div");
+  const meta = el("div", { class: "meta" });
+  const dot = el("span", { class: "dot" }); dot.style.background = COLOR[r.cat];
+  meta.append(dot, document.createTextNode(`${r.cat} · 11월 ${r.d}일`));
+  body.append(el("div", { class: "what" }, r.place), meta);
+  const money = el("div", { class: "money num" });
+  money.append(el("b", {}, won(r.amt)), el("span", {}, `총 지출의 ${(r.amt / TOTAL * 100).toFixed(1)}%`));
+  li.append(el("div", { class: "rank" }, String(i + 1)), body, money);
+  top3.append(li);
+});
+
+/* ---------- 날짜별 흐름 ---------- */
+const svg = document.getElementById("flow");
+const tip = document.getElementById("tip");
+const box = document.getElementById("chart-box");
+const W = 1000, H = 300, M = { t: 16, r: 12, b: 28, l: 56 };
+const iw = W - M.l - M.r, ih = H - M.t - M.b;
+const cum = daySum.reduce((a, v, i) => (a.push((a[i - 1] || 0) + v), a), []);
+let mode = "daily";
+
+function niceMax(v) {
+  const step = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * step >= v) return m * step;
+}
+
+function draw() {
+  svg.replaceChildren();
+  const vals = mode === "daily" ? daySum : cum;
+  const yMax = niceMax(Math.max(...vals));
+  const y = v => M.t + ih - (v / yMax) * ih;
+  const band = iw / 30;
+  const xc = i => M.l + band * i + band / 2;
+
+  const axis = svgEl("g", { class: "axis" });
+  for (let k = 0; k <= 4; k++) {
+    const v = yMax * k / 4, yy = y(v);
+    if (k > 0) axis.append(svgEl("line", { class: "gridline", x1: M.l, x2: W - M.r, y1: yy, y2: yy }));
+    axis.append(svgEl("text", { x: M.l - 8, y: yy + 4, "text-anchor": "end" }, v === 0 ? "0" : man(v)));
+  }
+  DAYS.forEach((d, i) => {
+    if (d === 1 || d % 5 === 0) axis.append(svgEl("text", { x: xc(i), y: H - 8, "text-anchor": "middle" }, `${d}일`));
+  });
+  svg.append(axis);
+
+  const marks = svgEl("g");
+  if (mode === "daily") {
+    const bw = Math.max(4, band - 6);
+    vals.forEach((v, i) => {
+      if (!v) return;
+      const x = xc(i) - bw / 2, top = y(v), h = M.t + ih - top, r = Math.min(4, h);
+      // 위쪽만 둥근 막대 (바닥선에 붙은 쪽은 각지게)
+      marks.append(svgEl("path", {
+        d: `M${x},${M.t + ih} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${M.t + ih} Z`,
+        fill: "var(--accent)", "data-i": i
+      }));
+    });
+    // 최대 지출일 직접 라벨
+    marks.append(svgEl("text", {
+      x: xc(maxDayIdx), y: y(vals[maxDayIdx]) - 6, "text-anchor": "middle",
+      fill: "var(--text-primary)", "font-size": 11, "font-weight": 600
+    }, man(vals[maxDayIdx])));
+  } else {
+    const pts = vals.map((v, i) => `${xc(i)},${y(v)}`).join(" ");
+    marks.append(svgEl("polyline", { points: pts, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    marks.append(svgEl("circle", { cx: xc(29), cy: y(vals[29]), r: 4, fill: "var(--accent)", stroke: "var(--surface-1)", "stroke-width": 2 }));
+    marks.append(svgEl("text", {
+      x: xc(29) - 8, y: y(vals[29]) - 10, "text-anchor": "end",
+      fill: "var(--text-primary)", "font-size": 11, "font-weight": 600
+    }, `월말 누적 ${man(vals[29])}`));
+  }
+  marks.append(svgEl("line", { class: "baseline", x1: M.l, x2: W - M.r, y1: M.t + ih, y2: M.t + ih }));
+  svg.append(marks);
+
+  // 호버 레이어
+  const guide = svgEl("line", { stroke: "var(--text-secondary)", "stroke-width": 1, "stroke-dasharray": "3 3", y1: M.t, y2: M.t + ih, opacity: 0 });
+  const dot = svgEl("circle", { r: 5, fill: "var(--accent)", stroke: "var(--surface-1)", "stroke-width": 2, opacity: 0 });
+  svg.append(guide, dot);
+  const hit = svgEl("rect", { x: M.l, y: M.t, width: iw, height: ih, fill: "transparent" });
+  svg.append(hit);
+
+  const move = evt => {
+    const pt = svg.getBoundingClientRect();
+    const sx = (evt.clientX - pt.left) * (W / pt.width);
+    const i = Math.max(0, Math.min(29, Math.floor((sx - M.l) / band)));
+    guide.setAttribute("x1", xc(i)); guide.setAttribute("x2", xc(i)); guide.setAttribute("opacity", 1);
+    if (mode === "cum") { dot.setAttribute("cx", xc(i)); dot.setAttribute("cy", y(vals[i])); dot.setAttribute("opacity", 1); }
+    svg.querySelectorAll("path[data-i]").forEach(p => p.style.opacity = (+p.dataset.i === i ? 1 : .45));
+    showTip(i, evt, pt);
+  };
+  hit.addEventListener("mousemove", move);
+  hit.addEventListener("mouseleave", () => {
+    guide.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.style.opacity = 0;
+    svg.querySelectorAll("path[data-i]").forEach(p => p.style.opacity = 1);
+  });
+}
+
+function showTip(i, evt, rect) {
+  const rows = byDay[i];
+  tip.replaceChildren();
+  const head = el("div", { class: "t-head" });
+  head.append(el("span", {}, `11월 ${i + 1}일`),
+    el("span", { class: "num" }, mode === "daily" ? won(daySum[i]) : `누적 ${won(cum[i])}`));
+  tip.append(head);
+  if (!rows.length) tip.append(el("div", { class: "t-row" }, "지출 없음"));
+  rows.slice().sort((a, b) => b.amt - a.amt).forEach(r => {
+    const row = el("div", { class: "t-row" });
+    const left = el("span");
+    const d = el("span", { class: "dot" }); d.style.background = COLOR[r.cat];
+    left.append(d, document.createTextNode(r.place));
+    row.append(left, el("span", { class: "num" }, won(r.amt)));
+    tip.append(row);
+  });
+  if (mode === "cum") tip.append(el("div", { class: "t-row" }, `그날 지출 ${won(daySum[i])}`));
+  const bx = box.getBoundingClientRect();
+  let left = evt.clientX - bx.left + 14;
+  tip.style.opacity = 1;
+  if (left + tip.offsetWidth > bx.width) left = evt.clientX - bx.left - tip.offsetWidth - 14;
+  tip.style.left = left + "px";
+  tip.style.top = Math.max(0, evt.clientY - bx.top - tip.offsetHeight / 2) + "px";
+}
+
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.getElementById("flow-hint").textContent = mode === "daily"
+    ? "막대에 마우스를 올리면 그날의 지출 내역이 보입니다."
+    : "선에 마우스를 올리면 그날까지의 누적 지출이 보입니다.";
+  draw();
+}));
+draw();
+
+/* ---------- 전체 내역 표 ---------- */
+const tbody = document.getElementById("rows");
+document.getElementById("row-count").textContent = DATA.length;
+DATA.forEach(r => {
+  const tr = el("tr");
+  tr.append(el("td", { class: "num" }, `2026-11-${String(r.d).padStart(2, "0")}`),
+    el("td", {}, r.place), el("td", {}, r.cat), el("td", { class: "r num" }, won(r.amt)));
+  tbody.append(tr);
+});
+</script>
+</body>
+</html>
