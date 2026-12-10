@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공용 템플릿 | 오리지널 시리즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --surface: #141416;
+    --surface-2: #1c1c1f;
+    --line: rgba(255, 255, 255, .08);
+    --text: #f2f2f2;
+    --muted: #9a9a9f;
+    --dim: #6b6b70;
+    --red: #d81f26;
+    --green: #46d369;
+    --pad: 4vw;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    line-height: 1.6; word-break: keep-all; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* ================= NAV ================= */
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 100;
+    display: flex; align-items: center; gap: 44px;
+    height: 68px; padding: 0 var(--pad);
+    background: linear-gradient(180deg, rgba(0,0,0,.75), transparent);
+    transition: background .4s;
+  }
+  nav.solid { background: rgba(11, 11, 13, .97); }
+  .brand {
+    font-family: 'Black Han Sans', sans-serif; font-size: 26px; color: var(--red);
+    letter-spacing: -.5px;
+  }
+  nav ul { display: flex; gap: 22px; list-style: none; font-size: 14px; color: #e5e5e5; }
+  nav ul a { transition: color .2s; }
+  nav ul a:hover { color: var(--muted); }
+  nav ul a.on { font-weight: 700; color: #fff; }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 22px; color: #fff; }
+  .nav-right svg { width: 20px; height: 20px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 4px;
+    background: linear-gradient(135deg, #e8be64, #b8862c);
+    display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #1a1306;
+  }
+
+  /* ================= HERO ================= */
+  .hero {
+    position: relative; min-height: 100vh; min-height: max(100vh, 680px);
+    display: flex; align-items: center; justify-content: space-between; gap: 5vw;
+    padding: 90px calc(var(--pad) + 2vw) 12vh var(--pad);
+    background: var(--bg); overflow: hidden;
+  }
+  .hero::before {  /* the poster itself, blurred, as ambient light behind everything */
+    content: ''; position: absolute; inset: 0;
+    background: url('images/poster-main.webp') center 30% / cover no-repeat;
+    filter: blur(48px) brightness(.38) saturate(1.3); transform: scale(1.25);
+  }
+  .hero::after {   /* darken the text side + fade into the page */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(11,11,13,.92) 0%, rgba(11,11,13,.55) 45%, transparent 70%),
+      linear-gradient(180deg, transparent 70%, var(--bg) 100%);
+  }
+  .hero-poster {
+    position: relative; z-index: 2; flex: none;
+    height: min(80vh, 820px); aspect-ratio: 2 / 3; width: auto;
+    border-radius: 6px; object-fit: cover;
+    box-shadow: 0 40px 100px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.06), 0 0 120px rgba(216,31,38,.25);
+    animation: rise 1.2s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px) scale(.97); } }
+  .hero-inner { position: relative; z-index: 2; max-width: 620px; padding-top: 60px; }
+  .series-tag {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; letter-spacing: 6px; color: #d0d0d0; font-weight: 500;
+  }
+  .series-tag b { color: var(--red); font-family: 'Black Han Sans', sans-serif; font-size: 22px; letter-spacing: 0; }
+  .title-logo {
+    font-family: 'Black Han Sans', sans-serif; font-weight: 400;
+    font-size: clamp(56px, 7vw, 112px); line-height: .95; letter-spacing: -2px; white-space: nowrap;
+    margin: 14px 0 6px;
+    background: linear-gradient(180deg, #ffffff 30%, #c9c9c9 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 24px rgba(0,0,0,.6));
+  }
+  .title-sub { font-family: 'Noto Serif KR', serif; font-size: 18px; color: #d9d9d9; letter-spacing: 1px; }
+  .top10 { display: flex; align-items: center; gap: 12px; margin: 26px 0 16px; font-size: 19px; font-weight: 700; }
+  .top10-badge {
+    width: 30px; height: 34px; background: var(--red); border-radius: 2px;
+    display: grid; place-items: center; text-align: center; line-height: 1;
+    font-size: 7px; font-weight: 900; letter-spacing: .5px;
+  }
+  .top10-badge span { display: block; font-size: 14px; letter-spacing: 0; }
+  .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; color: #d0d0d0; }
+  .match { color: var(--green); font-weight: 700; }
+  .age { border: 1px solid rgba(255,255,255,.4); padding: 0 6px; font-size: 13px; }
+  .hd { border: 1px solid rgba(255,255,255,.4); border-radius: 3px; padding: 0 5px; font-size: 11px; font-weight: 700; }
+  .logline { font-size: 19px; line-height: 1.6; margin: 18px 0 28px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 28px; border: 0; border-radius: 4px; cursor: pointer;
+    font-size: 18px; font-weight: 700; transition: opacity .2s, background .2s;
+  }
+  .btn svg { width: 24px; height: 24px; }
+  .btn-play { background: #fff; color: #000; }
+  .btn-play:hover { background: rgba(255,255,255,.78); }
+  .btn-info { background: rgba(109,109,110,.7); color: #fff; }
+  .btn-info:hover { background: rgba(109,109,110,.45); }
+  .btn-icon {
+    width: 46px; height: 46px; padding: 0; justify-content: center; border-radius: 50%;
+    background: rgba(42,42,42,.6); border: 2px solid rgba(255,255,255,.5); color: #fff;
+  }
+  .btn-icon:hover { border-color: #fff; }
+  .btn-icon.on { background: #fff; color: #000; border-color: #fff; }
+  .toast {
+    position: fixed; left: 50%; bottom: 36px; transform: translate(-50%, 20px);
+    background: #fff; color: #000; font-weight: 700; padding: 12px 22px; border-radius: 4px;
+    opacity: 0; transition: .3s; z-index: 200; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ================= COMMON ================= */
+  main { position: relative; z-index: 3; margin-top: -6vh; }
+  .block { padding: 36px var(--pad) 56px; }
+  .row-title { font-size: 22px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: baseline; gap: 14px; }
+  .row-title small { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .eyebrow { font-size: 12px; letter-spacing: 4px; color: var(--red); font-weight: 700; }
+
+  /* ================= ROW (horizontal scroller) ================= */
+  .row { position: relative; }
+  .track {
+    display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 5 * 8px) / 5.3);
+    gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    padding: 30px 0 40px; margin: -30px 0 -40px;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .tile {
+    position: relative; scroll-snap-align: start; border-radius: 4px; overflow: hidden;
+    background: var(--surface); cursor: pointer;
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; transform-origin: center;
+  }
+  .tile:hover { transform: scale(1.12); z-index: 5; box-shadow: 0 14px 40px rgba(0,0,0,.8); }
+  .tile img { aspect-ratio: 16/9; width: 100%; object-fit: cover; }
+  .tile-label {
+    position: absolute; inset: auto 0 0 0; padding: 28px 12px 10px;
+    background: linear-gradient(transparent, rgba(0,0,0,.92));
+  }
+  .tile-label .sc { font-size: 11px; color: var(--red); font-weight: 900; letter-spacing: 1px; }
+  .tile-label h4 { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .tile-more {
+    max-height: 0; overflow: hidden; font-size: 12.5px; color: #cfcfcf; line-height: 1.5;
+    transition: max-height .35s, margin .35s;
+  }
+  .tile:hover .tile-more { max-height: 90px; margin-top: 6px; }
+  .arrow {
+    position: absolute; top: 0; bottom: 0; width: var(--pad); z-index: 6;
+    border: 0; background: rgba(11,11,13,.6); color: #fff; font-size: 34px; cursor: pointer;
+    opacity: 0; transition: opacity .2s;
+  }
+  .row:hover .arrow { opacity: 1; }
+  .arrow.prev { left: calc(-1 * var(--pad)); }
+  .arrow.next { right: calc(-1 * var(--pad)); }
+
+  /* ================= ABOUT ================= */
+  .about {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 80px; align-items: start;
+    margin: 0 var(--pad); padding: 56px 0; border-top: 1px solid var(--line);
+  }
+  .about h2 { font-family: 'Noto Serif KR', serif; font-size: 30px; font-weight: 900; line-height: 1.4; margin: 10px 0 22px; }
+  .about p { color: #cfcfcf; font-size: 16px; margin-bottom: 16px; line-height: 1.85; }
+  .about p strong { color: #fff; font-weight: 700; }
+  .diary {
+    margin-top: 28px; padding: 20px 22px; border-left: 2px solid var(--red);
+    background: var(--surface); font-family: 'Noto Serif KR', serif; font-size: 14.5px;
+    color: #bdbdbd; line-height: 1.9;
+  }
+  .diary span { display: block; font-family: 'Noto Sans KR', sans-serif; font-size: 11px; letter-spacing: 3px; color: var(--dim); margin-bottom: 6px; }
+  .facts dl { font-size: 14px; }
+  .facts dt { color: var(--dim); margin-top: 16px; }
+  .facts dd { color: #e5e5e5; }
+  .facts .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 28px; background: var(--line); }
+  .facts .nums div { background: var(--bg); padding: 14px 10px; text-align: center; }
+  .facts .nums b { display: block; font-size: 22px; font-weight: 900; }
+  .facts .nums small { font-size: 11px; color: var(--muted); }
+
+  /* ================= EPISODES ================= */
+  .episodes { margin: 0 var(--pad); padding: 56px 0; border-top: 1px solid var(--line); }
+  .ep-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .ep-head h2 { font-size: 24px; font-weight: 700; }
+  .season { background: #242424; border: 1px solid #4d4d4d; color: #fff; padding: 8px 16px; font-size: 15px; border-radius: 3px; }
+  .ep {
+    display: grid; grid-template-columns: 60px 220px 1fr; gap: 22px; align-items: center;
+    padding: 26px 22px; border-bottom: 1px solid var(--line); border-radius: 4px;
+  }
+  .ep.current { background: var(--surface-2); }
+  .ep-no { font-size: 26px; color: #d2d2d2; text-align: center; }
+  .ep-thumb { position: relative; border-radius: 4px; overflow: hidden; }
+  .ep-thumb img { aspect-ratio: 16/9; width: 100%; object-fit: cover; }
+  .ep-thumb .play {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: rgba(0,0,0,.25); opacity: 0; transition: opacity .2s;
+  }
+  .ep:hover .ep-thumb .play { opacity: 1; }
+  .play i {
+    width: 46px; height: 46px; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.5);
+    display: grid; place-items: center; font-style: normal; font-size: 16px; padding-left: 3px;
+  }
+  .ep-thumb .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255,255,255,.25); }
+  .ep-thumb .bar::after { content: ''; display: block; height: 100%; width: 38%; background: var(--red); }
+  .ep-thumb.locked img { filter: blur(3px) brightness(.45); }
+  .ep-thumb .lock { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; letter-spacing: 3px; color: #ddd; }
+  .ep-top { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+  .ep-top h3 { font-size: 17px; font-weight: 700; }
+  .ep-top span { color: #d2d2d2; font-size: 15px; white-space: nowrap; }
+  .ep p { color: var(--muted); font-size: 14.5px; line-height: 1.7; }
+
+  /* ================= CAST ================= */
+  .cast { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .person { position: relative; border-radius: 4px; overflow: hidden; background: var(--surface); }
+  .person img, .person .unknown { aspect-ratio: 3/4; width: 100%; object-fit: cover; transition: transform .6s; filter: saturate(.85); }
+  .person:hover img { transform: scale(1.05); filter: none; }
+  .person .unknown {
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 40%, #2a2a2e, #0e0e10 70%);
+  }
+  .person .unknown svg { width: 42%; opacity: .25; }
+  .person-info {
+    position: absolute; inset: auto 0 0 0; padding: 70px 18px 18px;
+    background: linear-gradient(transparent, rgba(0,0,0,.95) 55%);
+  }
+  .person-info .tag { font-size: 11px; letter-spacing: 2px; color: var(--red); font-weight: 900; }
+  .person-info h3 { font-size: 22px; font-weight: 900; margin: 2px 0 2px; }
+  .person-info .job { font-size: 12.5px; color: var(--muted); }
+  .person-info p {
+    font-size: 13px; color: #d5d5d5; line-height: 1.6;
+    max-height: 0; overflow: hidden; transition: max-height .45s, margin .45s;
+  }
+  .person-info q { display: block; font-family: 'Noto Serif KR', serif; font-size: 14px; color: #fff; margin-top: 10px; quotes: '“' '”'; }
+  .person:hover .person-info p { max-height: 140px; margin-top: 10px; }
+
+  /* ================= QUOTES ================= */
+  .quotes {
+    position: relative; margin-top: 30px; padding: 120px var(--pad);
+    text-align: center; overflow: hidden;
+  }
+  .quotes::before {
+    content: ''; position: absolute; inset: 0;
+    background: url('images/s9.jpg') center / cover; filter: blur(14px) brightness(.28) saturate(.6);
+    transform: scale(1.15);
+  }
+  .quotes::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--bg), transparent 25%, transparent 75%, var(--bg)); }
+  .quotes > * { position: relative; z-index: 2; }
+  .stage { position: relative; min-height: 200px; max-width: 980px; margin: 26px auto 0; }
+  .line { position: absolute; inset: 0; opacity: 0; transform: translateY(12px); transition: opacity .8s, transform .8s; }
+  .line.on { opacity: 1; transform: none; }
+  .line p { font-family: 'Noto Serif KR', serif; font-weight: 700; font-size: clamp(26px, 3.4vw, 44px); line-height: 1.5; letter-spacing: -.5px; }
+  .line p em { font-style: normal; color: var(--red); }
+  .line cite { display: block; margin-top: 22px; font-style: normal; font-size: 13px; letter-spacing: 3px; color: var(--muted); }
+  .pager { display: flex; justify-content: center; gap: 6px; margin-top: 30px; }
+  .pager button { width: 22px; height: 3px; border: 0; background: rgba(255,255,255,.25); cursor: pointer; padding: 0; }
+  .pager button.on { background: #fff; }
+
+  /* ================= NEXT ================= */
+  .next {
+    display: grid; grid-template-columns: 1fr 1.1fr; gap: 50px; align-items: center;
+    margin: 0 var(--pad); padding: 70px 0; border-top: 1px solid var(--line);
+  }
+  .next h2 { font-family: 'Noto Serif KR', serif; font-size: 34px; font-weight: 900; margin: 10px 0 24px; }
+  .next ol { list-style: none; counter-reset: n; }
+  .next li { counter-increment: n; display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); color: #d5d5d5; }
+  .next li::before { content: '0' counter(n); color: var(--red); font-weight: 900; }
+  .teaser { position: relative; border-radius: 4px; overflow: hidden; }
+  .teaser img { width: 100%; aspect-ratio: 16/9; object-fit: cover; filter: brightness(.7); }
+  .teaser::after { content: ''; position: absolute; inset: 40% 0 0 0; background: linear-gradient(transparent, rgba(0,0,0,.92)); }
+  .teaser-cap { z-index: 2; position: absolute; left: 24px; bottom: 20px; right: 24px; }
+  .teaser-cap small { font-size: 12px; letter-spacing: 3px; color: var(--red); font-weight: 900; }
+  .teaser-cap b { display: block; font-size: 24px; }
+  .teaser-cap span { font-size: 14px; color: #ddd; }
+
+  footer { padding: 50px var(--pad) 70px; color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); }
+  footer .links { display: grid; grid-template-columns: repeat(4, max-content); gap: 10px 60px; margin-bottom: 26px; }
+
+  .watermark { position: fixed; right: 16px; bottom: 12px; z-index: 300; font-size: 11px; color: rgba(255,255,255,.8); opacity: 0; pointer-events: none; }
+  .watermark.flash { opacity: 1; }
+
+  @media (max-width: 1100px) {
+    .about { grid-template-columns: 1fr 1fr; }
+    .hero-poster { height: min(62vh, 560px); }
+    .track { grid-auto-columns: calc((100% - 3 * 8px) / 3.3); }
+  }
+  @media (max-width: 760px) {
+    :root { --pad: 5vw; }
+    nav ul, .nav-right svg { display: none; }
+    .hero { flex-direction: column-reverse; align-items: stretch; gap: 32px; padding: 90px var(--pad) 10vh; }
+    .hero-poster { height: auto; width: min(78vw, 380px); align-self: center; }
+    .about, .next { grid-template-columns: 1fr; }
+    .cast { grid-template-columns: repeat(2, 1fr); }
+    .ep { grid-template-columns: 1fr; padding: 20px 0; }
+    .ep-no { display: none; }
+    .track { grid-auto-columns: 72%; }
+    .tile:hover { transform: none; }
+    footer .links { grid-template-columns: repeat(2, max-content); }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#top" class="brand">공용템플릿</a>
+  <ul>
+    <li><a href="#top" class="on">홈</a></li>
+    <li><a href="#highlights">하이라이트</a></li>
+    <li><a href="#about">작품 정보</a></li>
+    <li><a href="#episodes">회차</a></li>
+    <li><a href="#cast">등장인물</a></li>
+    <li><a href="#lines">명대사</a></li>
+  </ul>
+  <div class="nav-right">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    <div class="avatar">유</div>
+  </div>
+</nav>
+
+<!-- ================= HERO: 키아트 + 로그라인 ================= -->
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="series-tag"><b>O</b>ORIGINAL SERIES</div>
+    <h1 class="title-logo">공용 템플릿</h1>
+    <div class="title-sub">누구나 흔히 쓰는 건, 너의 몰락이었다</div>
+
+    <div class="top10">
+      <div class="top10-badge">TOP<span>10</span></div>
+      오늘 크리에이터 드라마 1위
+    </div>
+    <div class="meta">
+      <span class="match">98% 일치</span><span>2026</span><span class="age">15+</span>
+      <span>에피소드 2개</span><span class="hd">HD</span>
+      <span>복수극 · 블랙코미디 · 사이다</span>
+    </div>
+
+    <p class="logline">
+      "누구나 흔히 쓰는 공용 템플릿"이라며 내 레이아웃을 베낀 경쟁 채널.
+      그런데 그 템플릿, 사실 내가 만든 거였다.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn-play" href="#episodes">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16l14-8z"/></svg>재생
+      </a>
+      <a class="btn btn-info" href="#about">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 8h.01"/></svg>상세 정보
+      </a>
+      <button class="btn btn-icon" id="likeBtn" aria-label="알림 받기" title="금요일 8시 알림 받기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </div>
+  <img class="hero-poster" src="images/poster-main.webp" alt="《공용 템플릿》 메인 포스터. 골드 트로피를 든 유채널과 붉은 빛 속에서 웃는 강도윤, 그 아래 '도용 증거', '원본 파일' 외장하드">
+</header>
+
+<main>
+  <!-- ================= 1화 하이라이트 (장면) ================= -->
+  <section class="block" id="highlights">
+    <h2 class="row-title">1화 하이라이트 <small>S#1 – S#9 · 마우스를 올리면 장면 설명</small></h2>
+    <div class="row">
+      <button class="arrow prev" data-dir="-1" aria-label="이전">‹</button>
+      <div class="track" id="track">
+        <article class="tile"><img src="images/s1.jpg" alt="새벽 3시, 모니터 앞에서 머리를 감싸 쥔 유채널"><div class="tile-label"><div class="sc">S#1 · 새벽 3시</div><h4>훔쳐 간 0.3초</h4><div class="tile-more">경쟁 채널 새 영상 속 자막 박스, 구독 버튼, 0.3초 전환 딜레이까지 전부 똑같다.</div></div></article>
+        <article class="tile"><img src="images/s2.jpg" alt="'ㅎㅎ' 답장이 온 휴대폰 화면"><div class="tile-label"><div class="sc">S#2 · 6개월 전</div><h4>화면 가득 ^^</h4><div class="tile-more">"그거 누구나 흔히 쓰는 공용 템플릿인데요?^^" 웃음 표시 두 개가 시작이었다.</div></div></article>
+        <article class="tile"><img src="images/s3.jpg" alt="2019 졸업작품 외장하드를 든 유채널"><div class="tile-label"><div class="sc">S#3 · 현재</div><h4>"내 거였어."</h4><div class="tile-more">2019년 졸업작품 하드 속 『배포용_무료템플릿_v1』. 원작자는 바로 자신.</div></div></article>
+        <article class="tile"><img src="images/s4.jpg" alt="실버 버튼 앞에서 웃는 강도윤"><div class="tile-label"><div class="sc">S#4 · 트렌디킹TV</div><h4>복수 예고 전화</h4><div class="tile-more">"이번엔 사과받으려는 거 아니에요. 예고하려고요. 알림 설정도요."</div></div></article>
+        <article class="tile"><img src="images/s5.jpg" alt="247개 영상을 분석하는 유채널"><div class="tile-label"><div class="sc">S#5 · 몽타주</div><h4>247개, 전부 다</h4><div class="tile-more">연차 5일, 사유: 정의 구현. 247개 영상 전부에서 1/30초 워터마크 발견.</div></div></article>
+        <article class="tile"><img src="images/s6.jpg" alt="증거 화면 앞에서 설명하는 유채널"><div class="tile-label"><div class="sc">S#6 · 금요일 저녁 8시</div><h4>약관 1조</h4><div class="tile-more">"출처 표기 필수. 안 하면 매우 민망해질 수 있음." 워터마크가 동시에 반짝인다.</div></div></article>
+        <article class="tile"><img src="images/s7.jpg" alt="구독자 급감에 경악하는 강도윤과 직원들"><div class="tile-label"><div class="sc">S#7 · 같은 시각</div><h4>50만 → 32만</h4><div class="tile-more">'레이아웃 도둑 챌린지' 유행. 구독자들이 원조 채널로 떠난다.</div></div></article>
+        <article class="tile"><img src="images/s8.jpg" alt="시상식에서 트로피를 든 유채널"><div class="tile-label"><div class="sc">S#8 · 한 달 뒤</div><h4>공용 트로피</h4><div class="tile-more">'디자인 혁신상' 수상. "누구나 흔히 드는 거예요."</div></div></article>
+        <article class="tile"><img src="images/s9.jpg" alt="트로피 옆에서 웃으며 답장하는 유채널"><div class="tile-label"><div class="sc">S#9 · 엔딩</div><h4>숙성된 복수</h4><div class="tile-more">그대로 돌려준 "^^". 그리고 글로벌 OTT에서 날아온 한 통의 메일.</div></div></article>
+      </div>
+      <button class="arrow next" data-dir="1" aria-label="다음">›</button>
+    </div>
+  </section>
+
+  <!-- ================= 작품 정보: 기획 의도 ================= -->
+  <section class="about" id="about">
+    <div>
+      <div class="eyebrow">기획 의도</div>
+      <h2>분노를 분노로 갚지 않고,<br>웃음으로 갚는 복수</h2>
+      <p>누구에게나 한 번쯤 <strong>억울한데 증명할 시간이 없는 일</strong>이 있습니다.
+        내 것을 베껴 가 놓고 "원래 다들 쓰는 거예요"라며 웃는 사람. 그리고 그 웃음 끝에 붙은 ^^ 두 개.</p>
+      <p>이 작품은 2026년 상반기의 일기 한 장에서 출발했습니다. 저격 영상을 다짐만 하고 3개월째 손도 못 댄 현실 대신,
+        드라마 속 주인공은 <strong>일주일 만에 증거를 모으고 단 한 편의 영상으로 판을 뒤집습니다.</strong></p>
+      <p>상대가 했던 말을 그대로 돌려주는 통쾌함. 한 해를 마무리하며, 미뤄 둔 마음속 숙제를 드라마로나마 끝내 보려 합니다.</p>
+      <div class="diary">
+        <span>원작 일기 · 2026</span>
+        경쟁채널에서 내 영상의 레이아웃을 도용했다. '누구나 흔히 쓰는 공용 템플릿'이라면서 자신들은 잘못한게 없다는 답변이 왔다.
+        시간을 내서 저격 영상으로 그 채널을 사람들의 웃음거리로 만들고싶다.
+      </div>
+    </div>
+
+    <div class="facts">
+      <dl>
+        <dt>출연</dt><dd>유채널, 강도윤, 트렌디킹TV 직원들, 팀장님</dd>
+        <dt>장르</dt><dd>막장 복수극, 블랙코미디, 오피스 사이다</dd>
+        <dt>시리즈 특징</dt><dd>통쾌함 · 반전 · 말맛</dd>
+        <dt>방영</dt><dd>매주 금요일 밤 8시 · 알림 설정 필수</dd>
+        <dt>관람 등급</dt><dd>15세 이상 (^^ 표현이 다소 포함되어 있음)</dd>
+      </dl>
+      <div class="nums">
+        <div><b>3개월</b><small>미뤄 둔 저격 영상</small></div>
+        <div><b>247개</b><small>워터마크 발견 영상</small></div>
+        <div><b>1/30초</b><small>숨겨 둔 워터마크</small></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= 회차 / 1화 줄거리 ================= -->
+  <section class="episodes" id="episodes">
+    <div class="ep-head">
+      <h2>회차</h2>
+      <span class="season">특별편 (2화)</span>
+    </div>
+
+    <div class="ep current">
+      <div class="ep-no">1</div>
+      <div class="ep-thumb">
+        <img src="images/s3.jpg" alt="1화 썸네일">
+        <div class="play"><i>▶</i></div>
+        <div class="bar"></div>
+      </div>
+      <div>
+        <div class="ep-top"><h3>누구나 흔히 쓰는 건, 너의 몰락이었다</h3><span>52분</span></div>
+        <p>새벽 3시, 경쟁 채널 〈트렌디킹TV〉의 새 영상에서 자신의 레이아웃과 0.3초 전환 딜레이까지 똑같은 장면을 본 유채널.
+          6개월 전 받은 "^^" 문자를 떠올리던 그는 낡은 외장하드에서 충격적인 사실을 발견한다. 그 '공용 템플릿'의 원작자가 바로 자신이었던 것.
+          연차 5일, 247개의 영상, 1/30초의 워터마크. 금요일 밤 8시, 단 한 편의 영상이 공개되고 50만 채널이 무너지기 시작한다.</p>
+      </div>
+    </div>
+
+    <div class="ep">
+      <div class="ep-no">2</div>
+      <div class="ep-thumb locked">
+        <img src="images/s5.jpg" alt="2화 썸네일">
+        <div class="lock">공개 예정</div>
+      </div>
+      <div>
+        <div class="ep-top"><h3>출처는 내 심장에 있다</h3><span>12월 공개</span></div>
+        <p>"그 템플릿… 사실 내가 2018년에 먼저 만들었어." 정체불명의 중학교 동창이 나타나고,
+          〈오리지널킹TV〉로 간판을 바꾼 강도윤은 재기를 노린다. 그리고 회사 팀장의 숨겨진 정체까지.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 등장인물 ================= -->
+  <section class="block" id="cast">
+    <h2 class="row-title">등장인물 <small>카드에 마우스를 올려 보세요</small></h2>
+    <div class="cast">
+      <article class="person">
+        <img src="images/cast-yu.jpg" alt="유채널">
+        <div class="person-info">
+          <div class="tag">주인공</div>
+          <h3>유채널</h3>
+          <div class="job">구독자 8만 크리에이터 · 직장인</div>
+          <p>낮엔 회사원, 밤엔 편집자. 2019년 졸업작품 레이아웃을 닉네임을 바꿔 무료로 풀었던 걸 잊고 살았다. 화나면 오히려 차분해지는 타입.
+            <q>내 0.3초를… 훔쳐 가?</q></p>
+        </div>
+      </article>
+      <article class="person">
+        <img src="images/cast-kang.jpg" alt="강도윤">
+        <div class="person-info">
+          <div class="tag">빌런</div>
+          <h3>강도윤</h3>
+          <div class="job">〈트렌디킹TV〉 대표 · 구독자 50만</div>
+          <p>"채널이 잘되는 건 내 감각 덕분"이라 믿는 남자. 남의 템플릿을 247번 쓰면서 파일은 한 번도 열어 보지 않았다.
+            <q>저희는 잘못한 거 없습니다^^</q></p>
+        </div>
+      </article>
+      <article class="person">
+        <img src="images/cast-staff.jpg" alt="트렌디킹TV 직원들">
+        <div class="person-info">
+          <div class="tag">조연</div>
+          <h3>트렌디킹TV 직원들</h3>
+          <div class="job">눈치 빠른 실무진 · 몰락 실시간 중계</div>
+          <p>대표의 "디자인 감각" 연설 앞에서 "그거 무료 템플릿 아니었어요…?"를 삼켜 온 사람들.
+            <q>댓글 1등이 '공용 템플릿 장인 ^^'예요…</q></p>
+        </div>
+      </article>
+      <article class="person">
+        <div class="unknown">
+          <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4.5"/><path d="M3 22c0-5 4-8.5 9-8.5s9 3.5 9 8.5z"/></svg>
+        </div>
+        <div class="person-info">
+          <div class="tag">2화 공개</div>
+          <h3>팀장님</h3>
+          <div class="job">유채널의 회사 상사 · 정체 미상</div>
+          <p>연차 사유 "정의 구현"을 말없이 결재해 준 사람. 알고 보니 채널의 구독자 1번이었다는 소문이…?
+            <q>사유: 정의 구현…?</q></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= 명대사 ================= -->
+  <section class="quotes" id="lines">
+    <div class="eyebrow">명대사</div>
+    <div class="stage" id="stage">
+      <div class="line on"><p>"공용 템플릿 맞아요.<br><em>제가 공용으로 풀었으니까요.</em>"</p><cite>유채널 · 1화 S#6</cite></div>
+      <div class="line"><p>"강도윤 대표님, 제 이름을<br><em>247번이나</em> 홍보해 주셔서 감사합니다."</p><cite>유채널 · 1화 S#6</cite></div>
+      <div class="line"><p>"공용 트로피입니다.<br><em>누구나 흔히 드는 거예요.</em>"</p><cite>유채널 · 1화 S#8</cite></div>
+      <div class="line"><p>"ㅎㅎ 그거 누구나 흔히 하는 사과인데요?<br>저는 잘못한 거 없습니다<em>^^</em>"</p><cite>유채널 · 1화 S#9</cite></div>
+      <div class="line"><p>"3개월 늦었지만,<br>3개월 동안 숙성된 복수는… <em>맛있네.</em>"</p><cite>유채널 · 1화 S#9</cite></div>
+    </div>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <!-- ================= 다음 화 예고 ================= -->
+  <section class="next" id="next">
+    <div>
+      <div class="eyebrow">다음 화 예고</div>
+      <h2>제2화 「출처는 내 심장에 있다」</h2>
+      <ol>
+        <li>"그 템플릿… 사실 내가 2018년에 먼저 만들었어." 정체불명의 중학교 동창 등장?!</li>
+        <li>강도윤, 채널명을 〈오리지널킹TV〉로 바꾸고 재기 시도… 하지만 로고가 또?!</li>
+        <li>연차 5일을 쓴 채널, 회사 팀장이 사실은 구독자 1번이었다?</li>
+      </ol>
+    </div>
+    <div class="teaser">
+      <img src="images/s9.jpg" alt="2화 예고 스틸">
+      <div class="teaser-cap">
+        <small>TEASER</small>
+        <b>글로벌 OTT에서 온 한 통의 메일</b>
+        <span>"귀하의 템플릿을 전 세계 표준 자막 레이아웃으로 채택하고자 합니다."</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="links">
+    <span>작품 정보</span><span>등장인물</span><span>회차 안내</span><span>원작 일기</span>
+    <span>제작 노트</span><span>출처 표기 안내</span><span>알림 설정</span><span>문의하기</span>
+  </div>
+  ※ 이 작품은 일기를 바탕으로 만든 픽션입니다. 등장하는 인물, 채널, 회사는 모두 가상입니다.<br>
+  © 2026 공용 템플릿 제작위원회 · 본 페이지 레이아웃은 공용 템플릿이 아닙니다^^
+</footer>
+
+<div class="toast" id="toast"></div>
+<div class="watermark" id="watermark">made by 유채널 2019</div>
+
+<script>
+  // 스크롤하면 내비게이션 배경을 채운다
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 60), { passive: true });
+
+  // 하이라이트 줄 좌우 이동
+  const track = document.getElementById('track');
+  document.querySelectorAll('.arrow').forEach(b =>
+    b.addEventListener('click', () => track.scrollBy({ left: track.clientWidth * 0.8 * b.dataset.dir, behavior: 'smooth' })));
+
+  // 알림 받기(+) 버튼
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+  const likeBtn = document.getElementById('likeBtn');
+  likeBtn.addEventListener('click', () => {
+    const on = likeBtn.classList.toggle('on');
+    likeBtn.innerHTML = on
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5L20 7"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>';
+    showToast(on ? '금요일 밤 8시에 알려 드릴게요^^' : '알림을 해제했어요');
+  });
+
+  // 명대사 자동 전환
+  const lines = document.querySelectorAll('.line');
+  const pager = document.getElementById('pager');
+  let cur = 0, timer;
+  lines.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', `명대사 ${i + 1}`);
+    b.addEventListener('click', () => { go(i); start(); });
+    pager.appendChild(b);
+  });
+  function go(i) {
+    lines[cur].classList.remove('on'); pager.children[cur].classList.remove('on');
+    cur = i;
+    lines[cur].classList.add('on'); pager.children[cur].classList.add('on');
+  }
+  function start() { clearInterval(timer); timer = setInterval(() => go((cur + 1) % lines.length), 5000); }
+  go(0); start();
+
+  // 이스터에그: 드라마 속 워터마크처럼 7초마다 1/30초 동안만 보인다
+  const wm = document.getElementById('watermark');
+  setInterval(() => { wm.classList.add('flash'); setTimeout(() => wm.classList.remove('flash'), 1000 / 30); }, 7000);
+</script>
+</body>
+</html>
