@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "clay",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["week-3/class/클레이 3D 변환기/server.js"],
+      "port": 3000
+    }
+  ]
+}
