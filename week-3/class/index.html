@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Week 3 - 나의 첫 페이지</title>
+  <style>
+    body {
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px;
+      line-height: 1.7;
+      color: #fff;
+      background: #d62828;
+    }
+    header {
+      border-bottom: 2px solid rgba(255, 255, 255, 0.6);
+      margin-bottom: 32px;
+    }
+    h1 { font-size: 2.2rem; margin-bottom: 8px; }
+    .subtitle { color: rgba(255, 255, 255, 0.85); margin-top: 0; }
+    h2 { margin-top: 40px; color: #fff; }
+    .alert-btn {
+      margin-top: 16px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #d62828;
+      background: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .alert-btn:hover { background: #ffe5e5; }
+    footer {
+      margin-top: 64px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Week 3 학습 노트</h1>
+    <p class="subtitle">AI Study · 2026년 12월</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>소개</h2>
+      <p>
+        이 페이지는 HTML의 기본 구조를 연습하기 위해 만든 간단한 문서입니다.
+        제목, 소제목, 본문, 목록 같은 기본 요소들이 어떻게 보이는지 확인할 수 있어요.
+      </p>
+    </section>
+
+    <section>
+      <h2>이번 주에 배운 것</h2>
+      <ul>
+        <li>HTML 문서의 기본 뼈대 (<code>head</code>, <code>body</code>)</li>
+        <li>제목 태그 <code>h1</code> ~ <code>h6</code></li>
+        <li>문단 <code>p</code>와 목록 <code>ul</code>, <code>li</code></li>
+        <li>간단한 CSS로 꾸미기</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>마무리</h2>
+      <p>
+        다음 주에는 이 페이지에 이미지와 링크를 추가하고,
+        레이아웃을 조금 더 다듬어 볼 예정입니다.
+      </p>
+      <button type="button" class="alert-btn" id="alertBtn">눌러보세요</button>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 AI Study
+  </footer>
+
+  <script>
+    document.getElementById("alertBtn").addEventListener("click", function () {
+      alert("버튼을 눌렀어요! 🎉");
+    });
+  </script>
+</body>
+</html>
