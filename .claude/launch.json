@@ -4,8 +4,19 @@
     {
       "name": "clay",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["week-3/class/클레이 3D 변환기/server.js"],
+      "runtimeArgs": [
+        "week-3/class/클레이 3D 변환기/server.js"
+      ],
       "port": 3000
+    },
+    {
+      "name": "drama-posters",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const h=require('http'),f=require('fs'),p=require('path');const r=p.resolve('week-3/과제/q1-drama-posters');const t={'.html':'text/html; charset=utf-8','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp'};h.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const x=p.join(r,u);if(!x.startsWith(r))return s.writeHead(403).end();f.readFile(x,(e,d)=>{if(e)return s.writeHead(404).end('404');s.writeHead(200,{'Content-Type':t[p.extname(x)]||'application/octet-stream'});s.end(d)})}).listen(5180)"
+      ],
+      "port": 5180
     }
   ]
 }
