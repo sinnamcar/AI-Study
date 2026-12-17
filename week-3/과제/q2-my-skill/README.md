@@ -13,6 +13,24 @@
 | **설치하는 법** | Claude에게 "skill-frame 스킬을 설치해줘"라고 말한다 |
 | **잘 되는 말** | "어느 폴더에 있는 이미지를 합쳐줘" |
 
+## 스킬 설치하는 법
+
+Claude Code에서 설치하고 싶은 프로젝트를 열고, 아래 문장을 복사해서 Claude에게 그대로 보내면 됩니다.
+코드 상자 오른쪽 위의 복사 버튼을 누르면 한 번에 복사돼요.
+
+```
+https://github.com/sinnamcar/AI-Study 저장소의 week-3/과제/q2-my-skill/skill-frame 에 있는 스킬을 이 프로젝트 .claude/skills 에 설치해줘
+```
+
+스킬 폴더 주소만 필요하면 이 링크를 복사하세요.
+
+```
+https://github.com/sinnamcar/AI-Study/tree/main/week-3/과제/q2-my-skill/skill-frame
+```
+
+설치가 끝나면 프로젝트에 `.claude/skills/skill-frame/` 폴더가 생깁니다. 새 대화를 열고 "마이스킬 폴더에 있는 이미지를 액자에 넣어줘"처럼 말하면 바로 써요.
+Windows 전용입니다. Windows에 기본으로 있는 PowerShell로 동작해서 따로 설치할 프로그램은 없어요.
+
 ## 무엇을 하나요
 
 - 이미지 여러 장을 격자, 가로 한 줄, 세로 한 줄로 배치합니다.
