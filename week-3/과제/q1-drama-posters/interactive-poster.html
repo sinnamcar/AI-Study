@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공용 템플릿 | 인터랙티브 포스터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&family=Oswald:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --red: #d81f26; --gold: #e8be64; --ink: #08080a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; overflow: hidden; }
+  body { font-family: 'Noto Sans KR', sans-serif; color: #f2f2f2; word-break: keep-all; -webkit-font-smoothing: antialiased; user-select: none; }
+
+  #poster {
+    --x: 600px;            /* 대각선 위쪽 끝의 x 좌표 (드래그로 변함) */
+    --px: 0; --py: 0;      /* 패럴랙스 (-1 ~ 1) */
+    position: absolute; left: 50%; top: 50%; width: 900px; height: 1350px;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+    background: var(--ink); overflow: hidden;
+  }
+
+  /* ================= 사진 ================= */
+  .yu {
+    position: absolute; left: -30px; top: -30px; width: 960px; height: 1120px;
+    background: url('images/hero.jpg') -590px 30px / auto 1150px no-repeat;
+    transform: translate(calc(var(--px) * -14px), calc(var(--py) * -10px));
+  }
+  .yu::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 40% 35% at 30% 22%, rgba(120,150,255,.16), transparent 70%); }
+  #confetti { position: absolute; left: 0; top: 0; width: 900px; height: 1060px; pointer-events: none; }
+  .kang {
+    position: absolute; left: 0; top: 0; width: 900px; height: 1060px;
+    clip-path: polygon(var(--x) 0, 900px 0, 900px 1060px, calc(var(--x) - 190px) 1060px);
+    overflow: hidden;
+  }
+  .kang .img {
+    position: absolute; inset: -30px;
+    background: url('images/cast-kang.jpg') calc(var(--x) - 170px) 20px / auto 1080px no-repeat;
+    transform: translate(calc(var(--px) * 10px), calc(var(--py) * 8px));
+    filter: grayscale(var(--fall, 0)) contrast(1.1) brightness(calc(.9 - var(--fall, 0) * .25));
+  }
+  .kang .img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(216,31,38,.55), rgba(90,0,6,.75)); mix-blend-mode: multiply; }
+
+  .slash { position: absolute; left: 0; top: 0; width: 900px; height: 1060px; pointer-events: none; }
+  .handle {
+    position: absolute; top: 430px; left: calc(var(--x) - 83px - 32px); width: 64px; height: 64px; border-radius: 50%;
+    background: var(--red); display: grid; place-items: center; cursor: grab; z-index: 5;
+    box-shadow: 0 0 0 6px rgba(216,31,38,.25), 0 0 40px rgba(216,31,38,.8);
+    font-size: 24px; color: #fff; font-weight: 900;
+    animation: breathe 1.8s ease-in-out infinite;
+  }
+  .handle { touch-action: none; }
+  .handle:active { cursor: grabbing; }
+  #poster.hunt { touch-action: none; }
+  @keyframes breathe { 50% { box-shadow: 0 0 0 14px rgba(216,31,38,.08), 0 0 60px rgba(216,31,38,1); } }
+  #poster.dragged .handle { animation: none; }
+
+  .fade-bottom { position: absolute; left: 0; right: 0; top: 560px; height: 520px; background: linear-gradient(180deg, transparent, rgba(8,8,10,.85) 55%, var(--ink)); pointer-events: none; }
+  .fade-top { position: absolute; left: 0; right: 0; top: 0; height: 200px; background: linear-gradient(180deg, rgba(8,8,10,.85), transparent); pointer-events: none; }
+
+  /* ================= 텍스트 ================= */
+  .top-tag { position: absolute; top: 40px; left: 0; right: 0; text-align: center; font-size: 15px; letter-spacing: 8px; color: var(--gold); font-weight: 700; }
+  .subs { position: absolute; right: 38px; top: 150px; text-align: right; pointer-events: none; }
+  .subs small { display: block; font-size: 13px; letter-spacing: 3px; color: #ffb3b6; }
+  .subs b { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 60px; line-height: 1.05; color: #fff; text-shadow: 0 0 18px rgba(216,31,38,.9); }
+  .subs .state { font-size: 15px; color: #ffd0d2; margin-top: 2px; }
+
+  .caret {
+    position: absolute; right: 26px; top: 300px; cursor: pointer; z-index: 4;
+    font-family: 'Black Han Sans', sans-serif; font-size: 150px; line-height: 1; color: #fff; letter-spacing: 18px;
+    text-shadow: 0 0 30px rgba(216,31,38,.7), 6px 6px 0 rgba(120,0,6,.85);
+    transform: rotate(-8deg) translate(calc(var(--px) * 18px), calc(var(--py) * 12px));
+    transition: color .3s;
+  }
+  .caret:hover { color: #ffd6d8; }
+  .bubble {
+    position: absolute; right: 40px; top: 480px; width: 330px; z-index: 4;
+    background: #f4f4f4; color: #111; border-radius: 16px; padding: 16px 20px;
+    font-size: 21px; font-weight: 700; line-height: 1.45; box-shadow: 0 16px 40px rgba(0,0,0,.6);
+    opacity: 0; transform: translateY(10px) scale(.96); transition: opacity .25s, transform .25s; pointer-events: none;
+  }
+  .bubble.show { opacity: 1; transform: none; }
+  .bubble::before { content: ''; position: absolute; top: -14px; right: 90px; border: 8px solid transparent; border-bottom: 14px solid #f4f4f4; }
+
+  .tagline { position: absolute; top: 845px; left: 0; right: 0; text-align: center; font-family: 'Noto Serif KR', serif; pointer-events: none; }
+  .tagline .a { font-size: 30px; font-weight: 500; color: #e6e6e6; }
+  .tagline .b { font-size: 42px; font-weight: 900; color: var(--red); margin-top: 2px; text-shadow: 0 0 24px rgba(216,31,38,.35); }
+  .title {
+    position: absolute; top: 960px; left: 0; right: 0; text-align: center;
+    font-family: 'Black Han Sans', sans-serif; font-size: 150px; line-height: 1; letter-spacing: 4px;
+    color: #fff; text-shadow: 5px 5px 0 #7a0a0f, 0 18px 50px rgba(0,0,0,.8); cursor: default;
+  }
+  .title span { display: inline-block; transition: transform .2s; }
+  .title:hover span { animation: jitter .25s steps(2) infinite; }
+  .title:hover span:nth-child(even) { animation-delay: -.12s; }
+  @keyframes jitter { 0% { transform: translate(-3px, 2px); text-shadow: -4px 0 #00e5ff, 4px 0 var(--red); } 100% { transform: translate(3px, -2px); } }
+  #poster.won .title { text-shadow: 5px 5px 0 #7a0a0f, 0 0 60px rgba(232,190,100,.8); color: #fff6dc; }
+  .title-en { position: absolute; top: 1118px; left: 0; right: 0; text-align: center; font-family: 'Oswald', sans-serif; font-weight: 300; font-size: 17px; letter-spacing: 15px; color: #cfcfd4; }
+  .title-en::before, .title-en::after { content: '—'; color: var(--red); margin: 0 14px; letter-spacing: 0; }
+  .release { position: absolute; top: 1160px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 18px; }
+  .release .date { font-family: 'Black Han Sans', sans-serif; font-size: 40px; color: var(--gold); }
+  .release .date em { font-style: normal; color: #fff; font-size: 30px; margin-left: 6px; }
+  .rating { width: 42px; height: 42px; border-radius: 50%; background: #e3a21a; color: #111; display: grid; place-items: center; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 22px; }
+  .hint { position: absolute; top: 1222px; left: 0; right: 0; text-align: center; font-size: 17px; color: #9a9aa0; line-height: 1.7; }
+  .hint b { color: #fff; }
+  .hunt-in {
+    position: absolute; top: 1292px; left: 50%; transform: translateX(-50%); z-index: 12;
+    font: 700 17px 'Noto Sans KR', sans-serif; color: #fff; cursor: pointer !important;
+    background: rgba(91,63,209,.35); border: 1px solid #8f76ff; border-radius: 999px; padding: 8px 22px;
+    box-shadow: 0 0 24px rgba(143,118,255,.35); transition: background .2s;
+  }
+  .hunt-in:hover { background: rgba(91,63,209,.6); }
+  .hunt-in.on { background: #5b3fd1; }
+
+  /* ================= 워터마크 사냥 ================= */
+  .dark {
+    position: absolute; inset: 0; background: rgba(3,3,8,.86); z-index: 6; pointer-events: none;
+    opacity: 0; transition: opacity .4s;
+    -webkit-mask-image: radial-gradient(circle 120px at var(--mx, -500px) var(--my, -500px), transparent 55%, #000 100%);
+            mask-image: radial-gradient(circle 120px at var(--mx, -500px) var(--my, -500px), transparent 55%, #000 100%);
+  }
+  .uv { /* 손전등 테두리 */
+    position: absolute; z-index: 7; width: 240px; height: 240px; border-radius: 50%; pointer-events: none;
+    left: calc(var(--mx, -500px) - 120px); top: calc(var(--my, -500px) - 120px);
+    box-shadow: inset 0 0 40px rgba(140,90,255,.35), 0 0 0 1px rgba(170,140,255,.25);
+    opacity: 0; transition: opacity .3s;
+  }
+  #poster.hunt .dark, #poster.hunt .uv { opacity: 1; }
+  #poster.hunt { cursor: none; }
+  #poster.hunt .handle { pointer-events: none; }
+  .wm {
+    position: absolute; z-index: 8; padding: 6px 8px; margin: -6px -8px; cursor: pointer;
+    font-size: 12px; font-weight: 700; letter-spacing: .3px; white-space: nowrap;
+    color: #c9b8ff; text-shadow: 0 0 8px rgba(160,120,255,.9);
+    opacity: 0; pointer-events: none;
+  }
+  #poster.hunt .wm { pointer-events: auto; }
+  .wm.found { opacity: 1 !important; color: #fff; text-shadow: none; pointer-events: none; }
+  .wm.found::before { content: ''; position: absolute; inset: 2px; border: 2px solid var(--red); border-radius: 3px; animation: pop .4s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes pop { from { transform: scale(2.2); opacity: 0; } }
+
+  .counter {
+    position: absolute; left: 30px; top: 84px; z-index: 9; font-family: 'Oswald', sans-serif;
+    background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 6px 16px;
+    font-size: 15px; letter-spacing: 1px; display: none;
+  }
+  #poster.hunt .counter, #poster.won .counter { display: block; }
+  .counter b { color: var(--gold); }
+
+  .finale {
+    position: absolute; left: 50px; right: 50px; top: 560px; z-index: 10; text-align: center;
+    background: rgba(8,8,10,.88); border: 1px solid rgba(232,190,100,.4); border-radius: 10px; padding: 28px 24px;
+    opacity: 0; transform: scale(.9); pointer-events: none; transition: opacity .5s, transform .5s cubic-bezier(.3,1.5,.5,1);
+  }
+  #poster.won .finale { opacity: 1; transform: none; pointer-events: auto; }
+  .finale small { color: var(--gold); letter-spacing: 6px; font-size: 14px; font-weight: 700; }
+  .finale h3 { font-family: 'Noto Serif KR', serif; font-size: 34px; margin: 10px 0 8px; }
+  .finale p { color: #c8c8cc; font-size: 18px; line-height: 1.6; }
+  .finale button { margin-top: 16px; font: 700 15px 'Noto Sans KR', sans-serif; background: var(--red); color: #fff; border: 0; border-radius: 999px; padding: 10px 22px; cursor: pointer; }
+
+  .grain {
+    position: absolute; inset: 0; opacity: .12; mix-blend-mode: overlay; pointer-events: none; z-index: 11;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* 컨트롤 */
+  .tools { position: fixed; right: 16px; bottom: 16px; z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .tools a, .tools button {
+    font: 500 13px 'Noto Sans KR', sans-serif; color: #ddd; background: rgba(255,255,255,.08); cursor: pointer;
+    border: 1px solid rgba(255,255,255,.15); padding: 8px 14px; border-radius: 999px; text-decoration: none;
+  }
+  .tools a:hover, .tools button:hover { background: rgba(216,31,38,.35); }
+  .tools button.on { background: #5b3fd1; border-color: #8f76ff; color: #fff; }
+  /* index.html 안에 미리보기로 들어갈 때 */
+  body.embed .tools, body.embed .progress { display: none; }
+</style>
+</head>
+<body>
+<div id="poster">
+  <div class="yu"></div>
+  <canvas id="confetti" width="900" height="1060"></canvas>
+  <div class="kang"><div class="img"></div></div>
+  <svg class="slash" viewBox="0 0 900 1060">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ff3b42"/><stop offset=".75" stop-color="#d81f26" stop-opacity=".9"/><stop offset="1" stop-color="#d81f26" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <line id="l1" x1="600" y1="0" x2="410" y2="1060" stroke="#ff2a32" stroke-width="14" opacity=".55" filter="url(#glow)"/>
+    <line id="l2" x1="600" y1="0" x2="410" y2="1060" stroke="url(#g)" stroke-width="4"/>
+  </svg>
+  <div class="fade-top"></div>
+  <div class="fade-bottom"></div>
+  <div class="handle" id="handle" title="드래그하세요">⇆</div>
+
+  <div class="top-tag">2026 회고 막장드라마 · 인터랙티브 포스터</div>
+  <div class="subs"><small>트렌디킹TV 구독자</small><b id="subNum">500K</b><div class="state" id="subState">“저희는 잘못한 거 없습니다^^”</div></div>
+  <div class="caret" id="caret" title="클릭해 보세요">^^</div>
+  <div class="bubble" id="bubble"></div>
+
+  <div class="tagline"><div class="a">누구나 흔히 쓰는 건,</div><div class="b">너의 몰락이었다</div></div>
+  <div class="title" id="title"></div>
+  <div class="title-en">THE PUBLIC TEMPLATE</div>
+  <div class="release"><div class="date">12월 31일<em>대개봉</em></div><div class="rating">15</div></div>
+  <div class="hint" id="hint"><b>붉은 칼선</b>을 끌어 판을 뒤집고, <b>^^</b>를 눌러 보세요.<br>손전등으로 숨은 증거 7개를 찾아내면 복수가 완성됩니다.</div>
+  <button class="hunt-in" id="huntBtn">🔦 워터마크 찾기</button>
+
+  <div class="dark"></div>
+  <div class="uv"></div>
+  <div class="counter">증거 <b id="foundN">0</b> / 7</div>
+  <div id="wms"></div>
+
+  <div class="finale">
+    <small>EVIDENCE COMPLETE</small>
+    <h3>247개 영상 전부에서 발견</h3>
+    <p>“강도윤 대표님, 제 이름을 247번이나<br>홍보해 주셔서 감사합니다.”</p>
+    <button id="again">처음부터 다시</button>
+  </div>
+  <div class="grain"></div>
+</div>
+
+<div class="tools">
+  <a href="movie-poster.html">← 영화 포스터</a>
+  <a href="moving-poster.html">← 무빙 포스터</a>
+</div>
+
+<script>
+  const EMBED = window !== window.parent;
+  if (EMBED) document.body.classList.add('embed');
+  const P = document.getElementById('poster');
+  let scale = 1;
+  function fit() { scale = Math.min(innerWidth / 900, innerHeight / 1350) * (EMBED ? 1 : 0.96); P.style.setProperty('--s', scale); }
+  addEventListener('resize', fit); fit();
+
+  // 화면 좌표 → 포스터(900×1350) 좌표
+  function local(e) {
+    const r = P.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+  }
+
+  document.getElementById('title').innerHTML = [...'공용 템플릿'].map(c => c === ' ' ? ' ' : `<span>${c}</span>`).join('');
+
+  /* ---------- 1. 칼선 드래그: 판을 뒤집는다 ---------- */
+  const MIN = 330, MAX = 880, START = 600;
+  let x = START, targetX = START, dragging = false;
+  const subNum = document.getElementById('subNum'), subState = document.getElementById('subState');
+
+  function render() {
+    P.style.setProperty('--x', x + 'px');
+    for (const id of ['l1', 'l2']) { const l = document.getElementById(id); l.setAttribute('x1', x); l.setAttribute('x2', x - 190); }
+    // 오른쪽으로 밀수록 강도윤의 구독자가 증발
+    const fall = Math.max(0, Math.min(1, (x - START) / (MAX - 40 - START)));
+    P.style.setProperty('--fall', fall.toFixed(3));
+    let subs;
+    if (x <= START) subs = 500 + (START - x) * 1.2;
+    else subs = 500 * Math.pow(1 - fall, 2.2);
+    subNum.textContent = subs >= 1 ? Math.round(subs) + 'K' : Math.round(subs * 1000);
+    subState.textContent =
+      x < 470 ? '“거봐요, 우리 편이 더 많다니까^^”' :
+      fall < .05 ? '“저희는 잘못한 거 없습니다^^”' :
+      fall < .4 ? '▼ 원조 채널로 이동 중…' :
+      fall < .85 ? '▼▼ “왜! 왜 떨어지는 건데!!!”' : '▼▼▼ 공용 트로피 수령 대기 중';
+    confettiRate = Math.max(0, (x - 520) / 300);
+  }
+
+  const handle = document.getElementById('handle');
+  handle.addEventListener('pointerdown', e => { dragging = true; P.classList.add('dragged'); handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const p = local(e);
+    // 핸들이 있는 높이(y≈462)에서 칼선은 x-83 지점 → 역산
+    targetX = Math.max(MIN, Math.min(MAX, p.x + 83));
+  });
+  handle.addEventListener('pointerup', () => dragging = false);
+
+  /* ---------- 2. 패럴랙스 + 손전등 위치 ---------- */
+  let mx = -500, my = -500;
+  P.addEventListener('pointermove', e => {
+    const p = local(e); mx = p.x; my = p.y;
+    P.style.setProperty('--px', ((p.x / 900) * 2 - 1).toFixed(3));
+    P.style.setProperty('--py', ((p.y / 1350) * 2 - 1).toFixed(3));
+    P.style.setProperty('--mx', p.x + 'px'); P.style.setProperty('--my', p.y + 'px');
+    if (hunting) revealNear();
+  });
+
+  /* ---------- 3. ^^ 클릭: 강도윤의 대사 ---------- */
+  const lines = [
+    '그거 누구나 흔히 쓰는 공용 템플릿인데요?^^',
+    '우리 채널이 왜 잘되냐? 디자인이야, 디자인.',
+    '쉿! 그건 영업비밀이야.',
+    '…알림 설정은 왜?',
+    '왜! 왜 떨어지는 건데!!!',
+    '제발 영상 2탄만은…',
+  ];
+  let li = 0, bubbleT;
+  const bubble = document.getElementById('bubble');
+  document.getElementById('caret').addEventListener('click', () => {
+    bubble.textContent = lines[li++ % lines.length];
+    bubble.classList.add('show'); clearTimeout(bubbleT);
+    bubbleT = setTimeout(() => bubble.classList.remove('show'), 2600);
+  });
+
+  /* ---------- 4. 1/30초 워터마크 사냥 ---------- */
+  const SPOTS = [[96, 560], [262, 238], [700, 92], [470, 720], [140, 820], [760, 1010], [380, 1300]];
+  const wmBox = document.getElementById('wms');
+  SPOTS.forEach(([sx, sy], i) => {
+    const d = document.createElement('div');
+    d.className = 'wm'; d.textContent = 'made by 유채널 2019';
+    d.style.left = sx + 'px'; d.style.top = sy + 'px';
+    d.style.transform = `rotate(${(i % 3 - 1) * 6}deg)`;
+    d.addEventListener('click', ev => { ev.stopPropagation(); find(d); });
+    wmBox.appendChild(d);
+  });
+  const wms = [...wmBox.children];
+  let hunting = false, found = 0;
+
+  function revealNear() {
+    for (const w of wms) {
+      if (w.classList.contains('found')) continue;
+      const cx = w.offsetLeft + w.offsetWidth / 2, cy = w.offsetTop + w.offsetHeight / 2;
+      const d = Math.hypot(cx - mx, cy - my);
+      w.style.opacity = Math.max(0, Math.min(1, 1 - (d - 50) / 70)).toFixed(2);
+    }
+  }
+  function find(w) {
+    if (!hunting || w.classList.contains('found') || parseFloat(w.style.opacity || 0) < .35) return;
+    w.classList.add('found'); found++;
+    document.getElementById('foundN').textContent = found;
+    burst(w.offsetLeft, w.offsetTop, 30);
+    // 증거가 쌓일수록 칼선이 저절로 오른쪽으로 밀린다
+    targetX = Math.max(targetX, START + (MAX - 40 - START) * found / SPOTS.length);
+    if (found === SPOTS.length) win();
+  }
+  function setHunt(on) {
+    hunting = on; P.classList.toggle('hunt', on);
+    document.getElementById('huntBtn').classList.toggle('on', on);
+    document.getElementById('huntBtn').textContent = on ? '🔦 손전등 끄기' : '🔦 워터마크 찾기';
+    if (!on) wms.forEach(w => { if (!w.classList.contains('found')) w.style.opacity = 0; });
+  }
+  document.getElementById('huntBtn').onclick = () => setHunt(!hunting);
+
+  function win() {
+    setTimeout(() => {
+      setHunt(false); P.classList.add('won'); targetX = MAX;
+      document.getElementById('caret').textContent = 'ㅠㅠ';
+      for (let i = 0; i < 6; i++) setTimeout(() => burst(100 + Math.random() * 500, 100 + Math.random() * 400, 60), i * 180);
+    }, 500);
+  }
+  document.getElementById('again').onclick = () => {
+    P.classList.remove('won'); found = 0; document.getElementById('foundN').textContent = 0;
+    wms.forEach(w => { w.classList.remove('found'); w.style.opacity = 0; });
+    document.getElementById('caret').textContent = '^^';
+    targetX = START;
+  };
+
+  /* ---------- 꽃가루 ---------- */
+  const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
+  const pieces = []; let confettiRate = 0;
+  const COLORS = ['#e8be64', '#f5d98f', '#c99a3c', '#ffffff', '#d81f26'];
+  function piece(px, py, vx, vy) {
+    return { x: px, y: py, vx, vy, r: Math.random() * 6, vr: (Math.random() - .5) * .25,
+      w: 8 + Math.random() * 8, h: 4 + Math.random() * 4, c: COLORS[Math.floor(Math.random() * COLORS.length)], life: 1 };
+  }
+  function burst(bx, by, n) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 7; pieces.push(piece(bx, by, Math.cos(a) * s, Math.sin(a) * s - 3)); }
+  }
+
+  function loop() {
+    x += (targetX - x) * (dragging ? .45 : .08);
+    render();
+    if (Math.random() < confettiRate * .9) pieces.push(piece(Math.random() * (x - 100), -20, (Math.random() - .5), 1.5 + Math.random() * 2));
+    cx.clearRect(0, 0, 900, 1060);
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      const p = pieces[i];
+      p.vy += .08; p.vx *= .985; p.vy = Math.min(p.vy, 3.5);
+      p.x += p.vx + Math.sin(p.y / 40 + p.r) * .4; p.y += p.vy; p.r += p.vr;
+      if (p.y > 1080) { pieces.splice(i, 1); continue; }
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(1, Math.cos(p.r * 2));
+      cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+    }
+    requestAnimationFrame(loop);
+  }
+  render(); loop();
+</script>
+</body>
+</html>
