@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>연말회식 더치페이 계산기</title>
+  <meta name="claude:search" content="모임 비용을 나누는 더치페이 정산 계산기입니다. 참석자와 1차, 2차 같은 차수별 금액, 차수마다 참석한 사람과 결제한 사람을 고르면 누가 누구에게 얼마를 보내면 되는지 바로 보여 줍니다. 결과를 단톡방에 붙여 넣을 정산 문구로 복사할 수 있습니다. 흰 카드 위에 남색 버튼을 쓴 깔끔한 화면입니다.">
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
   <!-- ⚠️ 모든 CDN 버전 고정. Babel 은 반드시 7.x -->
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
@@ -136,13 +137,23 @@
     // 🧩 Common/Layout Components
     // ========================================
     function Header({ onReset }) {
+      // confirm() 창이 막힌 환경(아티팩트 등)에서도 되도록, 한 번 더 눌러야 지워지는 버튼으로 확인한다
+      const [asking, setAsking] = useState(false);
+      const timer = useRef(null);
+      useEffect(() => () => clearTimeout(timer.current), []);
+      const click = () => {
+        if (asking) { clearTimeout(timer.current); setAsking(false); onReset(); return; }
+        setAsking(true); timer.current = setTimeout(() => setAsking(false), 3000);
+      };
       return (
         <header className="flex items-end justify-between mb-5">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800">💸 연말회식 더치페이 계산기</h1>
             <p className="text-sm text-slate-500 mt-1">참석자와 차수별 금액만 넣으면 한 사람이 낼 돈이 바로 나와요.</p>
           </div>
-          <Button variant="ghost" size="sm" className="whitespace-nowrap shrink-0" onClick={onReset}>처음부터</Button>
+          <Button variant={asking ? 'danger' : 'ghost'} size="sm" className="whitespace-nowrap shrink-0" onClick={click}>
+            {asking ? '정말 지울까요? 한 번 더' : '처음부터'}
+          </Button>
         </header>
       );
     }
@@ -298,18 +309,23 @@
       const result = useMemo(() => settle(people, rounds), [people, rounds]);
       const shareText = buildShareText({ title, people, rounds, result, unit });
 
-      const copy = async () => {
+      // copied: 방금 복사한 버튼의 키('all' 또는 송금 줄 번호), 실패하면 'fail:키'
+      const copyText = async (text, key) => {
+        const flash = (v, ms) => { setCopied(v); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), ms); };
         try {
-          await navigator.clipboard.writeText(shareText);
+          await navigator.clipboard.writeText(text);
         } catch {
           // clipboard API 가 막힌 환경(http, 일부 인앱 브라우저) 대비
           const ta = document.createElement('textarea');
-          ta.value = shareText; document.body.appendChild(ta); ta.select();
+          ta.value = text; document.body.appendChild(ta); ta.select();
           const ok = document.execCommand('copy'); ta.remove();
-          if (!ok) return alert('복사에 실패했어요. 아래 미리보기를 길게 눌러 직접 복사해 주세요.');
+          if (!ok) return flash(`fail:${key}`, 3000);
         }
-        setCopied(true); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 1800);
+        flash(key, 1800);
       };
+      const copy = () => copyText(shareText, 'all');
+      // 송금 한 줄짜리 문구: 「🧾 연말회식 정산 / 이상민 → 염준 50,000원」
+      const transferLine = (t) => `🧾 ${title.trim() || '연말회식'} 정산 / ${t.from} → ${t.to} ${won(roundUp(t.amount, unit))}`;
 
       const empty = people.length === 0 || result.total === 0;
       return (
@@ -339,11 +355,17 @@
               ) : (
                 <ul className="space-y-2" aria-live="polite">
                   {result.transfers.map((t, i) => (
-                    <li key={i} className="pop flex items-center justify-between rounded-xl bg-indigo-50 px-4 py-3">
-                      <span className="font-semibold text-slate-800">
+                    <li key={i} className="pop flex items-center gap-2 rounded-xl bg-indigo-50 pl-4 pr-2 py-2">
+                      <span className="flex-1 font-semibold text-slate-800">
                         {t.from} <span className="text-indigo-400 mx-1">→</span> {t.to}
                       </span>
                       <span className="text-lg font-extrabold text-indigo-600 tabular-nums">{won(roundUp(t.amount, unit))}</span>
+                      <button type="button" onClick={() => copyText(transferLine(t), i)}
+                        aria-label={`${t.from}이 ${t.to}에게 보낼 금액 복사`}
+                        className={`shrink-0 min-w-[64px] h-11 px-3 rounded-lg text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${copied === i
+                          ? 'bg-emerald-500 text-white' : copied === `fail:${i}` ? 'bg-rose-100 text-rose-600' : 'bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-100'}`}>
+                        {copied === i ? '✅ 복사됨' : copied === `fail:${i}` ? '실패' : '📋 복사'}
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -373,7 +395,7 @@
 
               {/* 복사하기 */}
               <pre className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 whitespace-pre-wrap font-sans leading-relaxed">{shareText}</pre>
-              <Button size="lg" className="w-full mt-3" onClick={copy}>{copied ? '✅ 복사했어요! 단톡방에 붙여 넣으세요' : '📋 복사하기'}</Button>
+              <Button size="lg" className="w-full mt-3" onClick={copy}>{copied === 'fail:all' ? '복사가 막혔어요. 위 문구를 길게 눌러 복사해 주세요' : copied === 'all' ? '✅ 복사했어요! 단톡방에 붙여 넣으세요' : '📋 전체 정산 복사하기'}</Button>
             </>
           )}
         </Card>
@@ -386,15 +408,21 @@
     const DEFAULT_PEOPLE = ['염준', '최대한', '이상민'];
     const initialState = () => ({ title: '연말회식', people: DEFAULT_PEOPLE.map(name => ({ id: newId(), name })), rounds: [newRound()], unit: 10 });
 
-    function App() {
+    function App({ restored }) {
       const [state, setState] = useState(() => {
         try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          // 페이지가 새 버전으로 다시 열릴 때 넘겨받은 값 → 브라우저 저장값 → 기본값 순서
+          const saved = (restored && restored.people) ? restored : JSON.parse(localStorage.getItem(STORAGE_KEY));
           // 예전 버전 저장값(title·payer 없음)도 그대로 열리게 기본값을 채운다
           return saved ? { ...initialState(), ...saved, rounds: saved.rounds.map(r => ({ payer: null, ...r })) } : initialState();
         } catch { return initialState(); }
       });
-      useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }, [state]);
+      const stateRef = useRef(state);
+      useEffect(() => {
+        stateRef.current = state;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }, [state]);
+      useEffect(() => { window.claude?.hot?.snapshot?.(() => stateRef.current); }, []);
 
       const { title, people, rounds, unit } = state;
       const update = (patch) => setState(s => ({ ...s, ...patch }));
@@ -411,7 +439,7 @@
 
       return (
         <main className="max-w-5xl mx-auto px-4 py-6 sm:py-10">
-          <Header onReset={() => { if (confirm('입력한 내용을 모두 지울까요?')) setState(initialState()); }} />
+          <Header onReset={() => setState(initialState())} />
           <div className="grid lg:grid-cols-5 gap-4 items-start">
             <div className="lg:col-span-3 space-y-4">
               <PeopleEditor people={people} onAdd={addPeople} onRemove={removePerson} />
@@ -433,7 +461,8 @@
     // ========================================
     // Rendering
     // ========================================
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    const start = (data) => ReactDOM.createRoot(document.getElementById('root')).render(<App restored={data} />);
+    window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
   </script>
 </body>
 </html>
