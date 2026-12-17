@@ -40,5 +40,7 @@ https://bruno-simon.com/
 single-react-dev : 
 single-server-specialist : 서버 스킬
 
-
+* 깃허브에 올리는법
+오늘 작업한거 week-3/class 폴더에 넣고
+변경사항 종류별로 묶어서 commit & push
 
