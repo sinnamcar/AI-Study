@@ -46,6 +46,15 @@
       "port": 5183
     },
     {
+      "name": "car-test",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const h=require('http'),f=require('fs'),p=require('path');const r=p.resolve('week-3/과제/q6-car-test');h.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const x=p.join(r,u);if(!x.startsWith(r))return s.writeHead(403).end();f.readFile(x,(e,d)=>{if(e)return s.writeHead(404).end('404');s.writeHead(200,{'Content-Type':x.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});s.end(d)})}).listen(5184)"
+      ],
+      "port": 5184
+    },
+    {
       "name": "imagine-server",
       "runtimeExecutable": "node",
       "runtimeArgs": [

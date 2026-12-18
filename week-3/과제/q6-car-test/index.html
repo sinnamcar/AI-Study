@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나는 어떤차와 어울릴까?</title>
+  <meta name="claude:search" content="「나는 어떤차와 어울릴까?」 심리테스트. 질문 10개에 답하면 포르쉐 911, 볼보 XC90, 기아 레이 등 10가지 자동차 중 나와 닮은 차를 알려 주는 심리테스트입니다. 시작 화면, 질문 화면, 결과 화면으로 이어지고 결과 화면에서 캐릭터 그림, 점수 상위 3개, 찰떡궁합 차를 보여 주며 공유하기 버튼으로 결과를 복사할 수 있습니다. 밝은 회색 바탕에 흰 카드와 파란 버튼을 쓴 애플풍의 깔끔한 화면입니다.">
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <!-- ⚠️ 모든 CDN은 버전을 명시적으로 고정한다. Babel 은 반드시 7.x (8.x 는 인라인 text/babel 이 깨짐) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    /* 애플 스타일: 시스템 글꼴, 밝은 회색 바탕, 조용한 움직임 */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Apple SD Gothic Neo', 'Pretendard', 'Malgun Gothic', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased; letter-spacing: -0.01em;
+    }
+    @keyframes rise { 0% { transform: translateY(12px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+    .rise { animation: rise .5s cubic-bezier(.25,.1,.25,1) both; }
+    @keyframes spin { to { transform: rotate(360deg) } }
+    .spin { animation: spin .9s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .rise, .spin { animation: none; } }
+  </style>
+</head>
+<body class="bg-[#f5f5f7] min-h-screen text-[#1d1d1f]">
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks Destructuring
+    // ========================================
+    const { useState, useEffect, useMemo, useCallback, useContext, createContext } = React;
+
+    // ========================================
+    // 📋 Data: 질문 (보기마다 결과 유형 하나에 1점)
+    // ========================================
+    const QUESTIONS = [
+      { q: '주말 아침, 눈 뜨자마자 나는?', options: [
+        ['즉흥으로 "바다 가자!" 하고 바로 출발', 'D'],
+        ['어제 찍은 사진 보정해서 인스타에 업로드', 'H'],
+        ['밤사이 나온 신제품 뉴스와 앱 업데이트 확인', 'F'],
+        ['밀린 빨래, 청소, 분리수거 한 번에 처리', 'G'],
+      ]},
+      { q: '친구들과 여행을 간다. 나의 역할은?', options: [
+        ['회비 걷고 숙소, 렌트, 일정표까지 다 짜는 총무', 'I'],
+        ['비상약, 여행자보험, 날씨를 챙기는 사람', 'B'],
+        ['1박에 3만원짜리 숨은 가성비 숙소를 찾아오는 사람', 'C'],
+        ['"좋은 데 가자, 차액은 내가 낼게"', 'E'],
+      ]},
+      { q: '단톡방에서 나는?', options: [
+        ['알림 뜨면 0.1초 만에 답장', 'A'],
+        ['짤과 이모티콘으로만 대화하는 장인', 'H'],
+        ['공지 정리하고 투표 올리는 사람', 'I'],
+        ['가끔 필름 감성 사진 하나 툭 던지고 사라짐', 'J'],
+      ]},
+      { q: '갑자기 100만원이 생겼다!', options: [
+        ['오늘 바로 플렉스. 돈은 쓰라고 있는 것', 'A'],
+        ['비상금 통장으로 바로 이체', 'B'],
+        ['갖고 싶던 최신 전자기기 결제', 'F'],
+        ['빈티지숍에서 LP랑 오래된 카메라 득템', 'J'],
+      ]},
+      { q: '연말 회식 자리에서 나는?', options: [
+        ['집게 들고 고기 굽고 수저 세팅까지 하는 사람', 'G'],
+        ['마지막에 조용히 계산하고 나오는 사람', 'E'],
+        ['1차만 딱 하고 아무도 모르게 사라지는 닌자', 'C'],
+        ['"2차 노래방 가는 사람~!" 외치는 주동자', 'D'],
+      ]},
+      { q: '길이 꽉 막혔다. 나는?', options: [
+        ['골목길로 요리조리 빠져나간다', 'C'],
+        ['내비 실시간 재탐색, 우회로 3개 비교', 'F'],
+        ['플레이리스트 틀고 떼창하며 즐긴다', 'J'],
+        ['안전거리 유지하며 차분하게 기다린다', 'B'],
+      ]},
+      { q: '나의 연애 스타일은?', options: [
+        ['첫눈에 반하면 바로 직진', 'A'],
+        ['오래 봐야 진국. 한결같이 묵묵하게', 'G'],
+        ['깜짝 이벤트와 서프라이즈 장인', 'H'],
+        ['상대 가족, 친구까지 다 챙기는 스타일', 'I'],
+      ]},
+      { q: '꿈의 휴가지는?', options: [
+        ['와이파이도 안 터지는 오지 캠핑', 'D'],
+        ['5성급 호텔 라운지에서 조식', 'E'],
+        ['최신 기술이 가득한 도시 (도쿄, 실리콘밸리)', 'F'],
+        ['오래된 골목이 많은 유럽 소도시', 'J'],
+      ]},
+      { q: '지금 내 방 상태는?', options: [
+        ['작은데 수납이 완벽해서 공간 활용 100%', 'C'],
+        ['물건은 적지만 하나하나가 좋은 것', 'E'],
+        ['짐이 많지만 언제든 뭐든 꺼내줄 수 있음', 'G'],
+        ['포스터와 소품으로 개성이 폭발', 'H'],
+      ]},
+      { q: '친구가 새벽 2시에 "나 힘들어"라고 톡을 보냈다', options: [
+        ['"어디야? 지금 데리러 갈게"', 'D'],
+        ['끝까지 들어주고 다음 날 밥까지 챙긴다', 'I'],
+        ['최악의 상황까지 대비한 현실 조언을 해준다', 'B'],
+        ['"인생 한 번이야, 그냥 질러!"', 'A'],
+      ]},
+    ];
+
+    // ========================================
+    // 🚗 Data: 결과 유형 (그림은 images/A.jpg ~ J.jpg, 같은 그림체 10장)
+    // ========================================
+    const TYPES = {
+      A: { emoji: '🏎️', car: '포르쉐 911', title: '인생은 풀악셀형', color: '#ef4444',
+        lines: ['결정은 3초 만에, 후회는 나중에', '어딜 가든 등장만으로 시선 집중', '지루한 건 못 참고, 속도감 있는 삶이 좋음'],
+        match: 'B', matchWhy: '내가 밟으면 브레이크를 잡아주는 사람' },
+      B: { emoji: '🛡️', car: '볼보 XC90', title: '걱정 많은 안전제일형', color: '#3b82f6',
+        lines: ['가방에 밴드, 보조배터리, 우산이 항상 있음', '사고는 미리 막는 게 내 특기', '이 사람 옆에 있으면 왠지 안심이 됨'],
+        match: 'A', matchWhy: '내 인생에 없던 스릴을 줌' },
+      C: { emoji: '🐣', car: '기아 레이', title: '작지만 알찬 반전 실속형', color: '#facc15',
+        lines: ['겉보기엔 귀여운데 안에 다 들어감', '가성비, 꿀팁, 할인 정보의 신', '좁은 골목도 쏙, 어떤 상황이든 빠져나감'],
+        match: 'E', matchWhy: '실속과 품격의 환상 콤비' },
+      D: { emoji: '🏕️', car: '지프 랭글러', title: '길 없으면 만드는 야생형', color: '#84cc16',
+        lines: ['계획표는 필요 없음. 일단 출발!', '진흙, 비바람, 돌발 상황이 오히려 신남', '친구가 부르면 새벽에도 바로 달려감'],
+        match: 'G', matchWhy: '내 모험 짐을 다 실어줄 든든한 파트너' },
+      E: { emoji: '🎩', car: '벤츠 S클래스', title: '조용한 품격 사장님형', color: '#c4b5fd',
+        lines: ['말은 적어도 존재감은 묵직', '계산은 티 안 나게 먼저', '싼 거 여러 개보다 좋은 거 하나'],
+        match: 'C', matchWhy: '내가 모르는 가성비 세계를 알려줌' },
+      F: { emoji: '⚡', car: '테슬라 모델Y', title: '무선 업데이트 얼리어답터형', color: '#22d3ee',
+        lines: ['신제품 나오면 언박싱 영상 1등으로 시청', '어제의 나보다 오늘의 내가 버전업', '효율 안 나오는 일은 못 참음'],
+        match: 'J', matchWhy: '최신과 감성의 신구 조합' },
+      G: { emoji: '🛻', car: '현대 포터', title: '묵묵한 국민 일꾼형', color: '#60a5fa',
+        lines: ['말보다 행동. 조용히 다 해놓음', '남들이 싫어하는 일도 군말 없이 해냄', '없어지면 그제야 모두가 소중함을 깨달음'],
+        match: 'D', matchWhy: '같이 있으면 어디든 갈 수 있음' },
+      H: { emoji: '🎨', car: '미니 쿠퍼', title: '개성 만점 인싸형', color: '#f472b6',
+        lines: ['똑같은 건 싫어. 나만의 스타일이 확실', '분위기 메이커, 사진 맛집 담당', '작아도 존재감은 누구보다 큼'],
+        match: 'I', matchWhy: '내가 벌인 판을 다 수습해줌' },
+      I: { emoji: '👨‍👩‍👧‍👦', car: '기아 카니발', title: '다 태우는 단톡방 총무형', color: '#fb923c',
+        lines: ['"나 빼고 다 탔어?" 인원 체크가 습관', '모임은 내가 없으면 안 굴러감', '모두를 챙기느라 정작 나는 맨 뒷자리'],
+        match: 'H', matchWhy: '모임에 재미를 더해주는 짝꿍' },
+      J: { emoji: '📻', car: '폭스바겐 비틀(클래식)', title: '레트로 감성 낭만형', color: '#d4a373',
+        lines: ['필름카메라, LP, 손편지를 좋아함', '빠른 것보다 오래가는 게 좋음', '별거 아닌 순간도 영화처럼 기억함'],
+        match: 'F', matchWhy: '내 낭만에 미래를 더해줌' },
+    };
+    const TYPE_KEYS = Object.keys(TYPES);
+    const imgOf = (key) => `images/${key}.jpg`;
+
+    // ========================================
+    // 🧮 Logic: 채점 · 결과 주소 인코딩
+    // ========================================
+    // 가장 많이 나온 유형이 결과. 동점이면 더 나중 질문에서 고른 유형이 이긴다
+    function score(answers) {
+      const count = Object.fromEntries(TYPE_KEYS.map(k => [k, 0]));
+      const last = Object.fromEntries(TYPE_KEYS.map(k => [k, -1]));
+      answers.forEach((t, i) => { count[t] += 1; last[t] = i; });
+      const ranked = TYPE_KEYS.filter(k => count[k] > 0)
+        .sort((a, b) => count[b] - count[a] || last[b] - last[a]);
+      return { ranked, count };
+    }
+
+    // 결과 주소(#/result/DIAAGCADCD)의 답안 문자열이 올바른지 확인 → 올바르면 배열, 아니면 null
+    function parseAnswers(code) {
+      const list = String(code || '').toUpperCase().split('');
+      if (list.length !== QUESTIONS.length) return null;
+      const ok = list.every((t, i) => QUESTIONS[i].options.some(([, type]) => type === t));
+      return ok ? list : null;
+    }
+
+    // 이 기기에서 직접 테스트한 결과를 기억해 둔다.
+    // 내가 공유한 링크를 내가 다시 열면 '친구 결과'가 아니라 '내 결과'(공유하기 버튼 있음)로 보여 주기 위해서
+    const MY_RESULTS_KEY = 'car-test-my-results';
+
+    // 공유 링크의 앞부분. 인터넷에 올린 주소에서 열었으면 그 주소를 그대로 쓰고,
+    // 내 컴퓨터(파일을 더블클릭해 연 file:// 이나 localhost)에서 열었으면
+    // 친구가 열 수 없으니 배포 주소(Vercel)를 쓴다.
+    const PUBLIC_URL = 'https://q6-car-test.vercel.app/';
+    function shareBaseUrl() {
+      const { protocol, hostname, origin, pathname } = window.location;
+      const isLocal = !/^https?:$/.test(protocol) || ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+      return isLocal ? PUBLIC_URL : `${origin}${pathname}`;
+    }
+    function loadMyResults() {
+      try { return JSON.parse(localStorage.getItem(MY_RESULTS_KEY)) || []; } catch { return []; }
+    }
+    function rememberMyResult(code) {
+      try {
+        const list = [code, ...loadMyResults().filter(c => c !== code)].slice(0, 20);
+        localStorage.setItem(MY_RESULTS_KEY, JSON.stringify(list));
+      } catch { /* 저장이 막힌 브라우저면 그냥 넘어간다 */ }
+    }
+
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      }
+    }
+
+    // ========================================
+    // 🎨 Design System Components (애플 스타일: 흰 카드, 알약 버튼, 시스템 블루)
+    // ========================================
+    function Button({ variant = 'primary', size = 'md', disabled = false, onClick, className = '', children, ...rest }) {
+      const variants = {
+        primary: 'bg-[#0071e3] text-white hover:bg-[#0077ed]',
+        secondary: 'bg-[#e8e8ed] text-[#1d1d1f] hover:bg-[#dcdce1]',
+        danger: 'bg-[#e30000] text-white hover:bg-[#f01a1a]',
+        ghost: 'bg-transparent text-[#0066cc] hover:underline',
+      };
+      const sizes = { sm: 'px-3 py-1.5 text-sm', md: 'px-6 py-3 text-[17px]', lg: 'px-9 py-3.5 text-[17px]' };
+      return (
+        <button type="button" disabled={disabled} onClick={onClick}
+          className={`rounded-full font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0071e3]/30 disabled:opacity-40 disabled:pointer-events-none ${variants[variant]} ${sizes[size]} ${className}`}
+          {...rest}>
+          {children}
+        </button>
+      );
+    }
+
+    function Card({ className = '', children }) {
+      return <div className={`rounded-[28px] bg-white p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] ${className}`}>{children}</div>;
+    }
+
+    function Badge({ className = '', children }) {
+      return <span className={`inline-block text-[15px] font-semibold text-[#86868b] ${className}`}>{children}</span>;
+    }
+
+    // 그림을 못 불러오면 이모지로 대신 보여 준다
+    function CharacterImage({ typeKey, className = '', alt = '' }) {
+      const [failed, setFailed] = useState(false);
+      useEffect(() => setFailed(false), [typeKey]);
+      if (failed) {
+        return (
+          <div role="img" aria-label={alt} className={`flex items-center justify-center bg-[#f5f5f7] text-5xl ${className}`}>
+            {TYPES[typeKey].emoji}
+          </div>
+        );
+      }
+      return <img src={imgOf(typeKey)} alt={alt} onError={() => setFailed(true)} className={`object-cover ${className}`} />;
+    }
+
+    function Toast({ message }) {
+      // 애니메이션 중인 부모 밖(body)에 그려야 화면 아래에 고정된다
+      return ReactDOM.createPortal(
+        <div aria-live="polite" className="fixed bottom-8 inset-x-0 z-20 flex justify-center pointer-events-none px-5">
+          {message && <div className="rise px-5 py-3 rounded-full bg-[#1d1d1f]/85 backdrop-blur-xl text-white text-sm font-medium shadow-lg">{message}</div>}
+        </div>,
+        document.body
+      );
+    }
+
+    // 애플식 원형 로딩 표시
+    function Spinner() {
+      return <div className="spin w-8 h-8 rounded-full border-[3px] border-[#d2d2d7] border-t-[#0071e3]" aria-hidden="true" />;
+    }
+
+    // ========================================
+    // 🔀 Router Components (해시 라우팅: #/ → #/quiz → #/result/:code)
+    // ========================================
+    const RouterContext = createContext({ path: '/', navigate: () => {}, params: {} });
+
+    function matchRoute(pattern, path) {
+      const p = pattern.split('/').filter(Boolean);
+      const s = path.split('/').filter(Boolean);
+      if (p.length !== s.length) return null;
+      const params = {};
+      for (let i = 0; i < p.length; i++) {
+        if (p[i].startsWith(':')) params[p[i].slice(1)] = decodeURIComponent(s[i]);
+        else if (p[i] !== s[i]) return null;
+      }
+      return params;
+    }
+
+    const currentPath = () => window.location.hash.replace(/^#/, '') || '/';
+
+    function Router({ children }) {
+      const [path, setPath] = useState(currentPath());
+      useEffect(() => {
+        const onChange = () => { setPath(currentPath()); window.scrollTo(0, 0); };
+        window.addEventListener('hashchange', onChange);
+        return () => window.removeEventListener('hashchange', onChange);
+      }, []);
+      const navigate = useCallback((to) => { window.location.hash = to; }, []);
+      return <RouterContext.Provider value={{ path, navigate, params: {} }}>{children}</RouterContext.Provider>;
+    }
+
+    function Routes({ children }) {
+      const router = useContext(RouterContext);
+      for (const child of React.Children.toArray(children)) {
+        const params = matchRoute(child.props.path, router.path);
+        if (params) {
+          return <RouterContext.Provider value={{ ...router, params }}>{child.props.element}</RouterContext.Provider>;
+        }
+      }
+      return <NotFoundPage />;
+    }
+
+    function Route() { return null; }
+    const useRouter = () => useContext(RouterContext);
+    const useParams = () => useContext(RouterContext).params;
+
+    // ========================================
+    // 🧩 Common/Layout Components
+    // ========================================
+    function Layout({ children }) {
+      return <main className="max-w-[480px] mx-auto px-5 py-14 min-h-screen flex flex-col justify-center">{children}</main>;
+    }
+
+    // 진행 상황: 얇은 막대 + "3 / 10"
+    function ProgressBar({ step, total }) {
+      const pct = (step / total) * 100;
+      return (
+        <div className="mb-10">
+          <div className="flex justify-between text-[13px] text-[#86868b] mb-2">
+            <span>질문 {step + 1}</span>
+            <span>{step + 1} / {total}</span>
+          </div>
+          <div className="h-1 rounded-full bg-[#d2d2d7] overflow-hidden" role="progressbar"
+            aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-label={`${total}문항 중 ${step}문항 완료`}>
+            <div className="h-full bg-[#0071e3] rounded-full transition-all duration-500 ease-out" style={{ width: `${Math.max(pct, 2)}%` }} />
+          </div>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 📄 Page Components
+    // ========================================
+    function IntroPage() {
+      const { navigate } = useRouter();
+      return (
+        <div className="rise text-center">
+          <div className="flex justify-center gap-3 mb-12" aria-hidden="true">
+            {['A', 'C', 'J', 'G'].map(k => (
+              <CharacterImage key={k} typeKey={k} className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-[20px] shadow-[0_4px_16px_rgba(0,0,0,0.08)]" />
+            ))}
+          </div>
+          <Badge className="mb-3">자동차 성격 테스트</Badge>
+          <h1 className="text-[40px] sm:text-[48px] font-semibold tracking-tight leading-[1.1] mb-5 break-keep">나는 어떤차와<br />어울릴까?</h1>
+          <p className="text-[19px] text-[#6e6e73] mb-12 break-keep">질문 10개에 답하면<br className="sm:hidden" /> 나와 어울리는 차를 알려 드려요.</p>
+          <Button size="lg" onClick={() => navigate('/quiz')}>시동 걸기</Button>
+          <p className="mt-6 text-[13px] text-[#86868b]">약 1분 · 10가지 유형</p>
+        </div>
+      );
+    }
+
+    function QuizPage() {
+      const { navigate } = useRouter();
+      const [answers, setAnswers] = useState([]);
+      const [finishing, setFinishing] = useState(false);
+      const step = answers.length;
+
+      const pick = useCallback((type) => {
+        if (finishing) return;
+        const next = [...answers, type];
+        setAnswers(next);
+        if (next.length === QUESTIONS.length) setFinishing(true);
+      }, [answers, finishing]);
+
+      // 마지막 답 후 잠깐 분석 화면을 보여 주고 결과 주소로 이동
+      useEffect(() => {
+        if (!finishing) return;
+        const code = answers.join('');
+        rememberMyResult(code);
+        const t = setTimeout(() => navigate(`/result/${code}`), 1500);
+        return () => clearTimeout(t);
+      }, [finishing]);
+
+      // 키보드 1~4 로 보기 고르기, Backspace 로 이전 질문
+      useEffect(() => {
+        const onKey = (e) => {
+          if (finishing) return;
+          const n = Number(e.key);
+          if (n >= 1 && n <= 4) pick(QUESTIONS[step].options[n - 1][1]);
+          if (e.key === 'Backspace' && step > 0) setAnswers(a => a.slice(0, -1));
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [step, pick, finishing]);
+
+      if (finishing) {
+        return (
+          <div className="rise flex flex-col items-center py-20" role="status">
+            <Spinner />
+            <p className="mt-6 text-[17px] text-[#6e6e73]">나와 어울리는 차를 찾고 있어요</p>
+          </div>
+        );
+      }
+
+      const item = QUESTIONS[step];
+      return (
+        <div key={step} className="rise">
+          <ProgressBar step={step} total={QUESTIONS.length} />
+          <h2 className="text-[28px] sm:text-[32px] font-semibold tracking-tight leading-tight mb-8 break-keep">{item.q}</h2>
+          <div className="space-y-3" role="group" aria-label={`질문 ${step + 1} 보기`}>
+            {item.options.map(([label, type], i) => (
+              <button key={i} type="button" onClick={() => pick(type)}
+                className="group w-full flex items-center justify-between gap-3 text-left px-5 py-[18px] rounded-2xl bg-white text-[17px] shadow-[0_1px_4px_rgba(0,0,0,0.04)] ring-1 ring-transparent hover:ring-2 hover:ring-[#0071e3] transition break-keep focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]">
+                <span><span className="sr-only">{i + 1}번 </span>{label}</span>
+                <span className="text-[#c7c7cc] text-xl group-hover:text-[#0071e3] transition-colors" aria-hidden="true">›</span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-8 flex justify-between items-center">
+            {step > 0
+              ? <Button variant="ghost" size="sm" className="!px-0" onClick={() => setAnswers(answers.slice(0, -1))}>‹ 이전 질문</Button>
+              : <Button variant="ghost" size="sm" className="!px-0" onClick={() => navigate('/')}>‹ 처음으로</Button>}
+            <span className="hidden sm:inline text-[13px] text-[#86868b]">키보드 1–4로도 고를 수 있어요</span>
+          </div>
+        </div>
+      );
+    }
+
+    // shared: 친구가 보낸 공유 링크로 들어온 경우 → 「나도 해보기」 중심 화면
+    function ResultPage({ shared = false }) {
+      const { navigate } = useRouter();
+      const { code } = useParams();
+      const answers = useMemo(() => parseAnswers(code), [code]);
+      const [toast, setToast] = useState('');
+
+      useEffect(() => {
+        if (!toast) return;
+        const t = setTimeout(() => setToast(''), 2000);
+        return () => clearTimeout(t);
+      }, [toast]);
+
+      // 주소가 잘못됐을 때 (직접 고친 링크 등)
+      if (!answers) {
+        return (
+          <div className="rise text-center">
+            <h1 className="text-[32px] font-semibold tracking-tight mb-3">결과를 찾을 수 없어요</h1>
+            <p className="text-[17px] text-[#6e6e73] mb-10 break-keep">링크가 잘렸거나 바뀐 것 같아요. 테스트를 다시 해 볼까요?</p>
+            <Button size="lg" onClick={() => navigate('/quiz')}>테스트 하러 가기</Button>
+          </div>
+        );
+      }
+
+      const { ranked, count } = score(answers);
+      const key = ranked[0];
+      const me = TYPES[key];
+      const mate = TYPES[me.match];
+
+      const share = async () => {
+        // 카카오톡 등은 주소의 # 에서 링크를 끊어 버려서, 공유 링크는 # 없는 ?r= 형식으로 만든다
+        const link = `${shareBaseUrl()}?r=${code}`;
+        const text = `🚗 나는 어떤차와 어울릴까?\n${me.emoji} ${me.car} — ${me.title}\n· ${me.lines.join('\n· ')}\n💞 찰떡궁합: ${mate.car}\n\n나도 해 보기 👉 ${link}`;
+        setToast(await copyText(text) ? '결과를 복사했어요. 친구에게 붙여 넣어 보세요.' : '복사하지 못했어요. 다시 눌러 주세요.');
+      };
+
+      return (
+        <div className="rise">
+          <Card className="!p-8 mb-4 text-center">
+            <Badge className="mb-6">{shared ? '친구와 어울리는 차' : '나와 어울리는 차'}</Badge>
+            <CharacterImage typeKey={key} alt={`${me.car} 캐릭터`} className="w-60 h-60 mx-auto mb-7 rounded-[28px]" />
+            <h1 className="text-[36px] font-semibold tracking-tight leading-tight mb-1 break-keep">{me.car}</h1>
+            <p className="text-[19px] text-[#6e6e73] mb-7">{me.title}</p>
+            <ul className="text-left divide-y divide-[#e8e8ed] border-t border-[#e8e8ed]">
+              {me.lines.map(l => <li key={l} className="py-3.5 text-[17px] break-keep">{l}</li>)}
+            </ul>
+          </Card>
+
+          <Card className="mb-4 flex items-center gap-4">
+            <CharacterImage typeKey={me.match} alt={`${mate.car} 캐릭터`} className="w-[72px] h-[72px] rounded-[18px] shrink-0" />
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-[#0071e3] mb-0.5">찰떡궁합</p>
+              <p className="text-[17px] font-semibold">{mate.car}</p>
+              <p className="text-[15px] text-[#6e6e73] break-keep">{me.matchWhy}</p>
+            </div>
+          </Card>
+
+          <Card className="mb-8">
+            <h2 className="text-[13px] font-semibold text-[#86868b] mb-4">{shared ? '친구의' : '나의'} 자동차 성분 TOP 3</h2>
+            {ranked.slice(0, 3).map((k, i) => (
+              <div key={k} className="flex items-center gap-3 mb-3 last:mb-0">
+                <span className="w-32 shrink-0 text-[15px] truncate">{TYPES[k].car}</span>
+                <div className="flex-1 h-1.5 bg-[#e8e8ed] rounded-full overflow-hidden" aria-hidden="true">
+                  <div className={`h-full rounded-full ${i === 0 ? 'bg-[#0071e3]' : 'bg-[#86868b]'}`} style={{ width: `${count[k] * 10}%` }} />
+                </div>
+                <span className="w-10 text-right text-[15px] text-[#6e6e73] tabular-nums">{count[k] * 10}%</span>
+              </div>
+            ))}
+          </Card>
+
+          {shared ? (
+            <div className="text-center">
+              <p className="text-[17px] text-[#6e6e73] mb-4">나는 어떤 차와 어울릴까?</p>
+              <Button size="lg" onClick={() => navigate('/')}>나도 해보기</Button>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button size="lg" onClick={share}>공유하기</Button>
+              <Button size="lg" variant="secondary" onClick={() => navigate('/quiz')}>다시 하기</Button>
+            </div>
+          )}
+
+          <details className="mt-12 group">
+            <summary className="list-none cursor-pointer text-center text-[17px] text-[#0066cc] hover:underline">
+              전체 유형 10가지 보기 <span className="inline-block transition-transform group-open:rotate-90">›</span>
+            </summary>
+            <div className="grid grid-cols-2 gap-3 mt-6">
+              {TYPE_KEYS.map(k => (
+                <div key={k} className={`rounded-[20px] p-3 bg-white ${k === key ? 'ring-2 ring-[#0071e3]' : ''}`}>
+                  <CharacterImage typeKey={k} alt="" className="w-full aspect-square rounded-[14px] mb-3" />
+                  <p className="text-[15px] font-semibold px-1">{TYPES[k].car}</p>
+                  <p className="text-[13px] text-[#6e6e73] px-1 pb-1">{TYPES[k].title}</p>
+                </div>
+              ))}
+            </div>
+          </details>
+
+          <Toast message={toast} />
+
+          {/* 공유 링크로 들어온 사람: 스크롤해도 항상 보이는 「나도 해보기」 막대 */}
+          {/* 애니메이션(transform) 중인 부모 안에서는 fixed 가 화면에 붙지 않아서 body 로 바로 그린다 */}
+          {shared && (
+            <>
+              <div className="h-24" aria-hidden="true" />
+              {ReactDOM.createPortal(
+                <div className="fixed bottom-0 inset-x-0 z-10 bg-[#f5f5f7]/80 backdrop-blur-xl border-t border-black/5">
+                  <div className="max-w-[480px] mx-auto px-5 py-3 flex items-center justify-between gap-3">
+                    <p className="text-[15px] text-[#1d1d1f] break-keep">친구의 결과예요. 나는 어떤 차일까?</p>
+                    <Button className="shrink-0" onClick={() => navigate('/')}>나도 해보기</Button>
+                  </div>
+                </div>,
+                document.body
+              )}
+            </>
+          )}
+        </div>
+      );
+    }
+
+    function NotFoundPage() {
+      const { navigate } = useRouter();
+      return (
+        <div className="rise text-center">
+          <h1 className="text-[32px] font-semibold tracking-tight mb-8">페이지를 찾을 수 없어요</h1>
+          <Button onClick={() => navigate('/')}>처음으로</Button>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🚀 App Component
+    // ========================================
+    function App() {
+      return (
+        <Router>
+          <Layout>
+            <Routes>
+              <Route path="/" element={<IntroPage />} />
+              <Route path="/quiz" element={<QuizPage />} />
+              <Route path="/result/:code" element={<ResultPage />} />
+              <Route path="/shared/:code" element={<ResultPage shared />} />
+            </Routes>
+          </Layout>
+        </Router>
+      );
+    }
+
+    // ========================================
+    // Rendering
+    // ========================================
+    // 공유 링크(?r=답안)로 들어오면
+    //  - 이 기기에서 내가 직접 한 결과면 → 내 결과 화면(#/result/답안, 공유하기 버튼)
+    //  - 아니면(친구가 받은 링크) → 친구 결과 화면(#/shared/답안, 나도 해보기 버튼)
+    (() => {
+      const r = new URLSearchParams(window.location.search).get('r');
+      if (!r) return;
+      const view = loadMyResults().includes(r.toUpperCase()) ? 'result' : 'shared';
+      window.history.replaceState(null, '', `${window.location.pathname}#/${view}/${encodeURIComponent(r)}`);
+    })();
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
