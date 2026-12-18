@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>이미지 개 잘만드는 AI — 상상하면 현실이 됩니다</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    body { background: #0b0b10; }
+    .glow { background: radial-gradient(60% 50% at 50% 0%, rgba(124,58,237,.25), transparent 70%); }
+    @keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+    .shimmer { background: linear-gradient(90deg, #17171f 25%, #23232e 50%, #17171f 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+    @keyframes pop { from { opacity: 0; transform: scale(.96) } to { opacity: 1; transform: scale(1) } }
+    .pop { animation: pop .35s ease-out both; }
+  </style>
+</head>
+<body class="text-zinc-100 antialiased">
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks Destructuring
+    // ========================================
+    const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+    const STORAGE_KEY = 'dreamloom.gallery.v1';
+    const API_BASE_URL = '/api';
+
+    // 서버 API 호출: { success, data, message } 응답에서 data 만 꺼내고, 실패면 message 로 에러를 던진다
+    async function api(endpoint, options = {}) {
+      let res, body;
+      try {
+        res = await fetch(`${API_BASE_URL}${endpoint}`, {
+          ...options,
+          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        });
+        body = await res.json();
+      } catch {
+        throw new Error('서버에 연결하지 못했어요.');
+      }
+      if (!res.ok || !body.success) throw new Error(body.message || `서버 오류 (${res.status})`);
+      return body.data;
+    }
+    const ASPECTS = { '1:1': [512, 512], '3:2': [600, 400], '2:3': [400, 600], '16:9': [640, 360] };
+
+    // 스타일 버튼 → 프롬프트 뒤에 붙는 문구
+    // ⚠️ server.js 의 STYLE_SUFFIX 와 id·문구를 똑같이 맞춘다 (서버가 실제로 붙이고, 화면은 미리보기로 보여 준다)
+    const STYLES = [
+      { id: 'none', label: '기본', icon: '✦', phrase: '' },
+      { id: 'watercolor', label: '수채화', icon: '🎨', phrase: ', watercolor painting, soft wet brush strokes, pigment bleeding, textured paper' },
+      { id: 'pixel', label: '픽셀 아트', icon: '👾', phrase: ', pixel art, 16-bit retro game style, crisp pixels, limited color palette' },
+      { id: '3d', label: '3D 애니메이션', icon: '🧸', phrase: ', 3D animated movie style, cute stylized characters, soft global illumination, Pixar-like render' },
+      { id: 'sketch', label: '흑백 스케치', icon: '✏️', phrase: ', black and white pencil sketch, graphite hatching, monochrome line drawing on paper' },
+    ];
+    // 예전 버전 스타일(raw·dream·film)로 만든 그림도 한국어 이름으로 보여 준다
+    const LEGACY_STYLE_LABELS = { raw: '기본', dream: '몽환', film: '필름' };
+    const styleLabel = (id) => (STYLES.find(s => s.id === id) || {}).label || LEGACY_STYLE_LABELS[id] || id;
+
+    // ========================================
+    // 🖌️ Generative Image Engine (프롬프트 → 그림, 브라우저에서 직접 그림)
+    // ========================================
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // 키워드 → 팔레트·장면
+    const THEMES = [
+      { keys: ['노을', '석양', 'sunset', '저녁', '황혼'], sky: ['#2b1055', '#d53369', '#ffb347'], ground: '#1a0b2e', sun: '#ffe29a', scene: 'mountains' },
+      { keys: ['바다', '해변', 'ocean', 'sea', '파도', '부산'], sky: ['#0f2027', '#2c5364', '#7fd1d8'], ground: '#0b3d5c', sun: '#fff6d5', scene: 'waves' },
+      { keys: ['숲', '나무', 'forest', '정글', '초록'], sky: ['#0b2b1f', '#2e7d4f', '#b8e994'], ground: '#082016', sun: '#f6ffde', scene: 'trees' },
+      { keys: ['밤', '우주', '별', 'night', 'space', 'galaxy', '은하'], sky: ['#02010a', '#1b1464', '#5f27cd'], ground: '#05030f', sun: '#e0e7ff', scene: 'stars' },
+      { keys: ['도시', '네온', 'city', 'cyber', '사이버', '서울'], sky: ['#0f0c29', '#302b63', '#ff2e97'], ground: '#0a0a14', sun: '#00f0ff', scene: 'city' },
+      { keys: ['사막', 'desert', '모래'], sky: ['#f7971e', '#ffd200', '#fff1c1'], ground: '#c2703d', sun: '#fffbe6', scene: 'dunes' },
+      { keys: ['겨울', '눈', 'snow', 'winter', '얼음'], sky: ['#83a4d4', '#b6fbff', '#ffffff'], ground: '#dfe9f3', sun: '#ffffff', scene: 'mountains' },
+      { keys: ['꽃', '봄', '벚꽃', 'flower', 'spring'], sky: ['#ffdde1', '#ee9ca7', '#fbc2eb'], ground: '#6a3d5a', sun: '#fff0f5', scene: 'petals' },
+    ];
+    const FALLBACK_SKIES = [
+      ['#141e30', '#243b55', '#e96443'], ['#3a1c71', '#d76d77', '#ffaf7b'], ['#000428', '#004e92', '#a1c4fd'],
+      ['#200122', '#6f0000', '#f0c27b'], ['#1d2b64', '#f8cdda', '#ffffff'], ['#0f3443', '#34e89e', '#e0ffe8'],
+    ];
+
+    function pickTheme(prompt, rand) {
+      const p = prompt.toLowerCase();
+      // 키워드가 가장 많이 맞은 테마를 고른다 (예: "사이버 서울의 밤" → 도시 2개 > 밤 1개)
+      let hit = null, best = 0;
+      THEMES.forEach(t => {
+        const score = t.keys.filter(k => p.includes(k)).length;
+        if (score > best) { best = score; hit = t; }
+      });
+      if (hit) return hit;
+      const sky = FALLBACK_SKIES[Math.floor(rand() * FALLBACK_SKIES.length)];
+      const scenes = ['mountains', 'waves', 'trees', 'stars', 'city', 'dunes', 'petals'];
+      return { sky, ground: '#0d0d14', sun: '#fff7e0', scene: scenes[Math.floor(rand() * scenes.length)] };
+    }
+
+    function shade(hex, amt) {
+      const n = parseInt(hex.slice(1), 16);
+      const c = (v) => Math.max(0, Math.min(255, v + amt));
+      return `rgb(${c(n >> 16)}, ${c((n >> 8) & 255)}, ${c(n & 255)})`;
+    }
+
+    function renderImage(prompt, seed, aspect, style) {
+      const [W, H] = ASPECTS[aspect] || ASPECTS['1:1'];
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const g = cv.getContext('2d');
+      const rand = mulberry32(seed);
+      const t = pickTheme(prompt, rand);
+
+      // 하늘
+      const sky = g.createLinearGradient(0, 0, rand() * W * 0.3, H);
+      sky.addColorStop(0, t.sky[0]); sky.addColorStop(0.55, t.sky[1]); sky.addColorStop(1, t.sky[2]);
+      g.fillStyle = sky; g.fillRect(0, 0, W, H);
+
+      // 별 / 빛 입자
+      const dots = t.scene === 'stars' ? 260 : 40;
+      for (let i = 0; i < dots; i++) {
+        g.fillStyle = `rgba(255,255,255,${rand() * (t.scene === 'stars' ? 0.9 : 0.35)})`;
+        g.beginPath(); g.arc(rand() * W, rand() * H * 0.7, rand() * 1.6, 0, Math.PI * 2); g.fill();
+      }
+
+      // 해/달 + 후광
+      const sx = W * (0.2 + rand() * 0.6), sy = H * (0.22 + rand() * 0.25), sr = Math.min(W, H) * (0.07 + rand() * 0.08);
+      const halo = g.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr * 5);
+      halo.addColorStop(0, t.sun + 'cc'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = halo; g.fillRect(0, 0, W, H);
+      g.fillStyle = t.sun; g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+
+      // 은하 소용돌이
+      if (t.scene === 'stars') {
+        for (let i = 0; i < 5; i++) {
+          const neb = g.createRadialGradient(rand() * W, rand() * H * 0.6, 0, rand() * W, rand() * H * 0.6, W * 0.5);
+          neb.addColorStop(0, `hsla(${260 + rand() * 80},90%,65%,0.25)`); neb.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = neb; g.fillRect(0, 0, W, H);
+        }
+      }
+
+      // 레이어드 지형
+      const layers = 4;
+      for (let l = 0; l < layers; l++) {
+        const base = H * (0.55 + l * 0.11);
+        const amp = H * (0.12 - l * 0.02) * (0.6 + rand());
+        const color = shade(t.ground, 70 - l * 25);
+        g.fillStyle = color;
+        g.beginPath(); g.moveTo(0, H);
+
+        if (t.scene === 'city' && l < 3) {
+          let x = 0;
+          while (x < W) {
+            const bw = 18 + rand() * 50, bh = amp * (0.8 + rand() * 2.2);
+            g.lineTo(x, base - bh); g.lineTo(x + bw, base - bh); x += bw;
+          }
+          g.lineTo(W, H); g.fill();
+          // 창문 불빛
+          for (let i = 0; i < 120; i++) {
+            g.fillStyle = `hsla(${rand() > 0.5 ? 185 : 320},100%,70%,${0.3 + rand() * 0.6})`;
+            g.fillRect(rand() * W, base - rand() * amp * 2.5, 2, 3);
+          }
+          continue;
+        }
+
+        const f1 = 0.004 + rand() * 0.01, f2 = 0.02 + rand() * 0.02, ph = rand() * 100;
+        for (let x = 0; x <= W; x += 4) {
+          let y;
+          if (t.scene === 'waves') y = base - Math.sin(x * f2 + ph) * amp * 0.25 - Math.sin(x * f1 + ph) * amp * 0.4;
+          else if (t.scene === 'dunes') y = base - Math.abs(Math.sin(x * f1 + ph)) * amp;
+          else y = base - (Math.sin(x * f1 + ph) * 0.6 + Math.sin(x * f2 + ph * 2) * 0.25 + Math.sin(x * f2 * 3) * 0.08) * amp - amp * 0.4;
+          g.lineTo(x, y);
+        }
+        g.lineTo(W, H); g.closePath(); g.fill();
+
+        // 나무 실루엣
+        if (t.scene === 'trees' && l >= 1) {
+          g.fillStyle = shade(t.ground, 40 - l * 25);
+          for (let i = 0; i < 18; i++) {
+            const tx = rand() * W, th = (30 + rand() * 60) * (l * 0.6), ty = base - amp * 0.2;
+            g.beginPath(); g.moveTo(tx, ty - th); g.lineTo(tx - th * 0.28, ty); g.lineTo(tx + th * 0.28, ty); g.fill();
+          }
+        }
+      }
+
+      // 꽃잎
+      if (t.scene === 'petals') {
+        for (let i = 0; i < 90; i++) {
+          g.save(); g.translate(rand() * W, rand() * H); g.rotate(rand() * Math.PI);
+          g.fillStyle = `hsla(${330 + rand() * 25},85%,${80 + rand() * 12}%,0.85)`;
+          g.beginPath(); g.ellipse(0, 0, 5 + rand() * 4, 2.5 + rand() * 2, 0, 0, Math.PI * 2); g.fill(); g.restore();
+        }
+      }
+
+      // 수면 반사
+      if (t.scene === 'waves') {
+        for (let i = 0; i < 40; i++) {
+          g.fillStyle = `rgba(255,255,255,${rand() * 0.35})`;
+          g.fillRect(sx - 40 + rand() * 80, H * 0.6 + rand() * H * 0.35, 6 + rand() * 30, 1.5);
+        }
+      }
+
+      // 스타일 후처리
+      // 현재 그림을 필터를 걸어 다시 그리는 도우미
+      const redraw = (filter, alpha = 1, op = 'source-over') => {
+        const copy = document.createElement('canvas');
+        copy.width = W; copy.height = H; copy.getContext('2d').drawImage(cv, 0, 0);
+        g.save(); g.filter = filter; g.globalAlpha = alpha; g.globalCompositeOperation = op;
+        g.drawImage(copy, 0, 0); g.restore();
+      };
+
+      if (style === 'watercolor') {
+        // 번진 물감 + 종이 얼룩
+        redraw('blur(6px) saturate(1.3)', 0.7);
+        for (let i = 0; i < 60; i++) {
+          g.fillStyle = `rgba(255,255,255,${rand() * 0.12})`;
+          g.beginPath(); g.arc(rand() * W, rand() * H, 10 + rand() * 50, 0, Math.PI * 2); g.fill();
+        }
+      } else if (style === '3d') {
+        // 진한 색감과 부드러운 광택
+        redraw('saturate(1.5) contrast(1.15) brightness(1.08)');
+        const shine = g.createLinearGradient(0, 0, 0, H);
+        shine.addColorStop(0, 'rgba(255,255,255,0.18)'); shine.addColorStop(0.5, 'rgba(255,255,255,0)');
+        g.fillStyle = shine; g.fillRect(0, 0, W, H);
+      } else if (style === 'sketch') {
+        // 흑백 + 연필 빗금
+        redraw('grayscale(1) contrast(1.6) brightness(1.15)');
+        g.strokeStyle = 'rgba(20,20,20,0.12)'; g.lineWidth = 1;
+        for (let i = 0; i < 400; i++) {
+          const x = rand() * W, y = rand() * H, len = 6 + rand() * 14;
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y - len); g.stroke();
+        }
+      } else if (style === 'pixel') {
+        const s = 8, small = document.createElement('canvas');
+        small.width = W / s; small.height = H / s;
+        small.getContext('2d').drawImage(cv, 0, 0, W / s, H / s);
+        g.imageSmoothingEnabled = false; g.clearRect(0, 0, W, H);
+        g.drawImage(small, 0, 0, W, H);
+      }
+
+      // 비네팅
+      const vig = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,0.55)');
+      g.fillStyle = vig; g.fillRect(0, 0, W, H);
+
+      return cv.toDataURL('image/jpeg', 0.9);
+    }
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ variant = 'primary', size = 'md', disabled = false, onClick, className = '', children, ...rest }) {
+      const base = 'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:opacity-40 disabled:cursor-not-allowed';
+      const variants = {
+        primary: 'bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white hover:brightness-110 shadow-lg shadow-violet-900/40',
+        secondary: 'bg-zinc-800 text-zinc-100 hover:bg-zinc-700 border border-zinc-700',
+        danger: 'bg-rose-600/90 text-white hover:bg-rose-500',
+        ghost: 'text-zinc-300 hover:bg-zinc-800/70',
+      };
+      const sizes = { sm: 'px-3 py-1.5 text-xs', md: 'px-4 py-2 text-sm', lg: 'px-6 py-3 text-base' };
+      return (
+        <button className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} disabled={disabled} onClick={onClick} {...rest}>
+          {children}
+        </button>
+      );
+    }
+
+    function Chip({ active, onClick, children }) {
+      return (
+        <button type="button" onClick={onClick} aria-pressed={active}
+          className={`px-3 py-1 rounded-full text-xs border transition ${active ? 'bg-violet-600/30 border-violet-400 text-violet-100' : 'border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200'}`}>
+          {children}
+        </button>
+      );
+    }
+
+    function Card({ className = '', children }) {
+      return <div className={`bg-zinc-900/70 border border-zinc-800 rounded-2xl ${className}`}>{children}</div>;
+    }
+
+    function Modal({ isOpen, onClose, title, children }) {
+      useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (e) => e.key === 'Escape' && onClose();
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [isOpen, onClose]);
+      if (!isOpen) return null;
+      return (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto flex items-start md:items-center justify-center p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
+          <div className="pop max-w-5xl w-full" onClick={(e) => e.stopPropagation()}>{children}</div>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🧩 Common/Layout Components
+    // ========================================
+    function Header({ count, mode }) {
+      const modeLabel = { checking: '연결 확인 중…', ai: 'AI 생성 (FLUX)', local: '브라우저 그림 모드' }[mode];
+      return (
+        <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#0b0b10]/80 backdrop-blur">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-400 grid place-items-center font-black text-xs">AI</div>
+              <span className="font-bold tracking-tight text-base sm:text-lg">이미지 개 잘만드는 <span className="bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">AI</span></span>
+            </div>
+            <div className="flex items-center gap-3 text-xs text-zinc-500">
+              <span className="inline-flex items-center gap-1.5" title={mode === 'local' ? '서버나 API 키가 없어 브라우저가 직접 그립니다' : modeLabel}>
+                <span className={`w-1.5 h-1.5 rounded-full ${mode === 'ai' ? 'bg-emerald-400' : mode === 'local' ? 'bg-amber-400' : 'bg-zinc-500 animate-pulse'}`} aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{modeLabel}</span>
+              </span>
+              <span>내 작품 {count}장</span>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    function PromptBar({ onImagine, busy }) {
+      const [prompt, setPrompt] = useState('');
+      const [aspect, setAspect] = useState('1:1');
+      const [style, setStyle] = useState('none');
+      const activeStyle = STYLES.find(s => s.id === style);
+      // 이미 고른 스타일을 다시 누르면 꺼진다 (기본으로)
+      const toggleStyle = (id) => setStyle(cur => (cur === id ? 'none' : id));
+      const [error, setError] = useState('');
+      const inputRef = useRef(null);
+
+      const examples = ['부산 바다 위로 지는 노을', '네온사인 가득한 사이버 서울의 밤', '벚꽃 흩날리는 봄 언덕', '은하수 아래 고요한 숲'];
+
+      const submit = (e) => {
+        e.preventDefault();
+        const text = prompt.trim();
+        if (!text) { setError('무엇을 그릴지 한 줄이라도 적어 주세요.'); inputRef.current?.focus(); return; }
+        setError('');
+        onImagine({ prompt: text, aspect, style });
+      };
+
+      return (
+        <Card className="p-3 sm:p-4 shadow-2xl shadow-black/50">
+          <form onSubmit={submit} className="flex flex-col sm:flex-row gap-3">
+            <label htmlFor="prompt" className="sr-only">프롬프트</label>
+            <div className="flex-1 flex items-center gap-2 bg-zinc-950/70 border border-zinc-800 focus-within:border-violet-500 rounded-xl px-3">
+              <span className="text-violet-400 font-mono text-sm select-none">/imagine</span>
+              <input id="prompt" ref={inputRef} value={prompt} onChange={(e) => setPrompt(e.target.value)}
+                placeholder="상상한 장면을 적어 보세요… 예: 부산 바다 위로 지는 노을"
+                className="flex-1 bg-transparent py-3 text-sm sm:text-base outline-none placeholder:text-zinc-600"
+                aria-invalid={!!error} aria-describedby={error ? 'prompt-error' : undefined} maxLength={200} />
+            </div>
+            <Button type="submit" size="lg" disabled={busy} className="sm:w-40">
+              {busy ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />그리는 중</> : <>✦ Imagine</>}
+            </Button>
+          </form>
+          {error && <p id="prompt-error" className="mt-2 text-xs text-rose-400" role="alert">{error}</p>}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] text-zinc-500 mr-1">비율</span>
+              {Object.keys(ASPECTS).map(a => <Chip key={a} active={aspect === a} onClick={() => setAspect(a)}>{a}</Chip>)}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-zinc-500 mr-1">스타일</span>
+              {STYLES.map(s =>
+                <Chip key={s.id} active={style === s.id} onClick={() => toggleStyle(s.id)}>
+                  <span aria-hidden="true">{s.icon}</span> {s.label}
+                </Chip>)}
+            </div>
+          </div>
+          {activeStyle.phrase && (
+            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500 break-words" aria-live="polite">
+              <span className="text-zinc-400">보낼 프롬프트:</span>{' '}
+              <span className="text-zinc-300">{prompt.trim() || '(프롬프트)'}</span>
+              <span className="text-violet-300">{activeStyle.phrase}</span>
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {examples.map(ex => (
+              <button key={ex} type="button" onClick={() => { setPrompt(ex); setError(''); }}
+                className="text-[11px] text-zinc-500 hover:text-violet-300 transition">#{ex}</button>
+            ))}
+          </div>
+        </Card>
+      );
+    }
+
+    // ========================================
+    // 🖼️ Gallery Components
+    // ========================================
+    function PendingTile({ job }) {
+      const [w, h] = ASPECTS[job.aspect];
+      return (
+        <div className="relative rounded-xl overflow-hidden shimmer" style={{ aspectRatio: `${w} / ${h}` }} aria-busy="true">
+          {job.preview && <img src={job.preview} alt="" className="absolute inset-0 w-full h-full object-cover transition-all duration-300"
+            style={{ filter: `blur(${Math.max(0, 24 - job.progress * 0.24)}px)`, opacity: 0.3 + job.progress / 140 }} />}
+          <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+            <p className="text-xs text-zinc-300 truncate">{job.prompt}</p>
+            <div className="mt-2 h-1 bg-white/10 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all" style={{ width: `${job.progress}%` }} />
+            </div>
+            <p className="mt-1 text-[10px] text-zinc-400 font-mono">{job.progress}%</p>
+          </div>
+        </div>
+      );
+    }
+
+    function ImageTile({ item, onOpen }) {
+      const [w, h] = ASPECTS[item.aspect];
+      return (
+        <button onClick={() => onOpen(item)} className="pop group relative block w-full rounded-xl overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+          style={{ aspectRatio: `${w} / ${h}` }} aria-label={`크게 보기: ${item.prompt}`}>
+          <img src={item.src} alt={item.prompt} className="w-full h-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition flex items-end p-3 text-left">
+            <div>
+              <p className="text-xs text-zinc-100 line-clamp-2">{item.prompt}</p>
+              <p className="text-[10px] text-zinc-400 mt-1 font-mono">{item.aspect} · {styleLabel(item.style)}{item.seed != null && ` · #${item.seed}`}</p>
+            </div>
+          </div>
+        </button>
+      );
+    }
+
+    function EmptyState() {
+      return (
+        <div className="text-center py-24 border border-dashed border-zinc-800 rounded-2xl">
+          <div className="text-5xl mb-4">🎨</div>
+          <p className="text-zinc-300 font-medium">아직 그린 그림이 없어요</p>
+          <p className="text-zinc-500 text-sm mt-1">위 입력창에 상상을 적고 <b className="text-violet-300">Imagine</b>을 눌러 보세요. 한 번에 4장이 그려집니다.</p>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 📄 Page Components
+    // ========================================
+    function StudioPage() {
+      // mode: 'checking' → 'ai'(서버 /api/imagine 사용) 또는 'local'(서버·키가 없으면 브라우저가 직접 그림)
+      const [mode, setMode] = useState('checking');
+      const [items, setItems] = useState([]);
+      const [jobs, setJobs] = useState([]);
+      const [selected, setSelected] = useState(null);
+      const [notice, setNotice] = useState('');
+
+      // 처음 열 때: 서버 상태 확인 → AI 가능하면 서버 갤러리, 아니면 localStorage 갤러리
+      useEffect(() => {
+        let cancelled = false;
+        (async () => {
+          try {
+            const health = await api('/health');
+            if (!health.aiEnabled) throw new Error('no key');
+            const list = await api('/gallery');
+            if (!cancelled) { setItems(list); setMode('ai'); }
+          } catch {
+            if (cancelled) return;
+            // 저장은 프롬프트·시드만, 그림은 불러올 때 다시 그림 (localStorage 용량 절약)
+            try {
+              const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+              setItems(saved.map(it => ({ ...it, src: renderImage(it.prompt, it.seed, it.aspect, it.style) })));
+            } catch { setItems([]); }
+            setMode('local');
+          }
+        })();
+        return () => { cancelled = true; };
+      }, []);
+
+      useEffect(() => {
+        if (mode !== 'local') return;
+        const meta = items.map(({ src, ...rest }) => rest);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(meta)); } catch {}
+      }, [items, mode]);
+
+      useEffect(() => {
+        if (!notice) return;
+        const t = setTimeout(() => setNotice(''), 5000);
+        return () => clearTimeout(t);
+      }, [notice]);
+
+      // 서버(AI)로 그리기: 응답이 올 때까지 진행률은 시간에 맞춰 90%까지만 흉내 낸다
+      const imagineRemote = useCallback(async ({ prompt, aspect, style }) => {
+        const batchId = `pending-${Date.now()}`;
+        const ids = [0, 1, 2, 3].map(i => `${batchId}-${i}`);
+        setJobs(j => [...ids.map(id => ({ id, prompt, aspect, style, progress: 0, preview: null })), ...j]);
+        const timer = setInterval(() => {
+          setJobs(js => js.map(x => ids.includes(x.id)
+            ? { ...x, progress: Math.min(90, x.progress + 3 + Math.floor(Math.random() * 6)) } : x));
+        }, 200);
+        try {
+          const created = await api('/imagine', { method: 'POST', body: JSON.stringify({ prompt, aspect, style }) });
+          setItems(its => [...created, ...its]);
+        } catch (err) {
+          setNotice(err.message);
+        } finally {
+          clearInterval(timer);
+          setJobs(js => js.filter(x => !ids.includes(x.id)));
+        }
+      }, []);
+
+      const imagineLocal = useCallback(({ prompt, aspect, style }) => {
+        const batchId = Date.now();
+        const base = hashString(prompt + batchId);
+        const newJobs = [0, 1, 2, 3].map(i => {
+          const seed = (base + i * 7919) % 1000000;
+          return { id: `${batchId}-${i}`, prompt, aspect, style, seed, progress: 0, preview: null, createdAt: batchId };
+        });
+        setJobs(j => [...newJobs, ...j]);
+
+        newJobs.forEach((job, i) => {
+          // 미리보기 그림을 먼저 만들어 흐릿하게 보여주다가 점점 또렷하게
+          setTimeout(() => {
+            const src = renderImage(job.prompt, job.seed, job.aspect, job.style);
+            setJobs(js => js.map(x => x.id === job.id ? { ...x, preview: src } : x));
+            let p = 0;
+            const timer = setInterval(() => {
+              p = Math.min(100, p + 4 + Math.floor(Math.random() * 9));
+              setJobs(js => js.map(x => x.id === job.id ? { ...x, progress: p } : x));
+              if (p >= 100) {
+                clearInterval(timer);
+                setJobs(js => js.filter(x => x.id !== job.id));
+                setItems(its => [{ id: job.id, prompt: job.prompt, aspect: job.aspect, style: job.style, seed: job.seed, createdAt: job.createdAt, src }, ...its]);
+              }
+            }, 120 + i * 30);
+          }, 150 + i * 120);
+        });
+      }, []);
+
+      const imagine = mode === 'ai' ? imagineRemote : imagineLocal;
+
+      const remove = async (id) => {
+        try {
+          if (mode === 'ai') await api(`/gallery/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          setItems(its => its.filter(x => x.id !== id));
+          setSelected(null);
+        } catch (err) { setNotice(err.message); }
+      };
+      const variations = (item) => {
+        setSelected(null);
+        // 예전 버전에서 만든 그림의 스타일 id(raw·dream·film)는 지금 없으므로 기본으로 바꿔 보낸다
+        const style = STYLES.some(s => s.id === item.style) ? item.style : 'none';
+        imagine({ prompt: item.prompt, aspect: item.aspect, style });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      // 서버 그림은 다른 주소(fal.media)에 있어 <a download>가 안 먹으므로 blob 으로 받아 저장한다
+      const download = async (item) => {
+        const name = `ai-image-${item.seed ?? item.id}.jpg`;
+        try {
+          const url = item.src.startsWith('data:') ? item.src : URL.createObjectURL(await (await fetch(item.src)).blob());
+          const a = document.createElement('a');
+          a.href = url; a.download = name; a.click();
+          if (url !== item.src) setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch {
+          window.open(item.src, '_blank', 'noopener');
+        }
+      };
+      const clearAll = async () => {
+        if (!confirm('갤러리의 그림을 모두 지울까요?')) return;
+        try {
+          if (mode === 'ai') await api('/gallery', { method: 'DELETE' });
+          setItems([]);
+        } catch (err) { setNotice(err.message); }
+      };
+
+      // 작업 중 타일 + 완성 타일을 하나의 격자로 (최근 것이 위로)
+      const tiles = useMemo(() => [
+        ...jobs.map(j => ({ kind: 'job', data: j })),
+        ...items.map(i => ({ kind: 'img', data: i })),
+      ], [jobs, items]);
+
+      return (
+        <>
+          <Header count={items.length} mode={mode} />
+          {notice && (
+            <div role="alert" className="pop fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-rose-600/95 text-white text-sm px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-3">
+              {notice}
+              <button onClick={() => setNotice('')} aria-label="알림 닫기" className="text-white/70 hover:text-white">✕</button>
+            </div>
+          )}
+          <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
+            <section className="glow pt-10 sm:pt-14 pb-8 text-center">
+              <h1 className="text-3xl sm:text-5xl font-black tracking-tight">
+                상상하면 <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">현실이 됩니다.</span>
+              </h1>
+              <p className="mt-3 text-zinc-400 text-sm sm:text-base">한 줄 프롬프트로 네 가지 그림을 한 번에 만들어 드려요.</p>
+            </section>
+
+            <div className="sticky top-16 z-20 mb-8">
+              <PromptBar onImagine={imagine} busy={jobs.length > 0 || mode === 'checking'} />
+            </div>
+
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-semibold text-zinc-300">갤러리</h2>
+              {items.length > 0 && <Button variant="ghost" size="sm" onClick={clearAll}>모두 지우기</Button>}
+            </div>
+
+            {tiles.length === 0 ? <EmptyState /> : (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 items-start">
+                {tiles.map(t => t.kind === 'job'
+                  ? <PendingTile key={t.data.id} job={t.data} />
+                  : <ImageTile key={t.data.id} item={t.data} onOpen={setSelected} />)}
+              </div>
+            )}
+          </main>
+
+          <Modal isOpen={!!selected} onClose={() => setSelected(null)} title="그림 크게 보기">
+            {selected && (
+              <Card className="overflow-hidden grid md:grid-cols-[1fr_300px]">
+                <div className="bg-black grid place-items-center">
+                  <img src={selected.src} alt={selected.prompt} className="max-h-[50vh] md:max-h-[75vh] w-auto object-contain" />
+                </div>
+                <div className="p-5 flex flex-col gap-4">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-zinc-500">프롬프트</p>
+                    <p className="mt-1 text-sm leading-relaxed">{selected.prompt}</p>
+                  </div>
+                  {selected.translated && selected.imagePrompt && (
+                    <div>
+                      <p className="text-[11px] uppercase tracking-wider text-zinc-500">AI가 다듬은 영어 프롬프트</p>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-400 max-h-28 overflow-y-auto pr-1">{selected.imagePrompt}</p>
+                    </div>
+                  )}
+                  <dl className="grid grid-cols-3 gap-2 text-center">
+                    {[['비율', selected.aspect], ['스타일', styleLabel(selected.style)], ['시드', selected.seed ?? '—']].map(([k, v]) => (
+                      <div key={k} className="bg-zinc-950 rounded-lg py-2">
+                        <dt className="text-[10px] text-zinc-500">{k}</dt>
+                        <dd className="text-xs font-mono mt-0.5">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="text-[11px] text-zinc-500">{new Date(selected.createdAt).toLocaleString('ko-KR')}</p>
+                  <div className="mt-auto flex flex-col gap-2">
+                    <Button onClick={() => variations(selected)}>✦ 같은 프롬프트로 다시 그리기</Button>
+                    <Button variant="secondary" onClick={() => download(selected)}>⬇ 내려받기</Button>
+                    <div className="flex gap-2">
+                      <Button variant="danger" className="flex-1" onClick={() => remove(selected.id)}>삭제</Button>
+                      <Button variant="ghost" className="flex-1" onClick={() => setSelected(null)}>닫기</Button>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            )}
+          </Modal>
+        </>
+      );
+    }
+
+    // ========================================
+    // 🚀 App Component
+    // ========================================
+    function App() {
+      return <StudioPage />;
+    }
+
+    // ========================================
+    // Rendering
+    // ========================================
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

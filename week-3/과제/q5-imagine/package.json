@@ -1,0 +1,17 @@
+{
+  "name": "q5-imagine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "이미지 개 잘만드는 AI — 프롬프트로 그림을 만드는 미드저니 스타일 앱 (Fal FLUX schnell, server.js + index.html)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "express": "^5.1.0"
+  }
+}
