@@ -26,6 +26,23 @@
         "const h=require('http'),f=require('fs'),p=require('path');const r=p.resolve('week-3/과제/q3-dutch-pay');h.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const x=p.join(r,u);if(!x.startsWith(r))return s.writeHead(403).end();f.readFile(x,(e,d)=>{if(e)return s.writeHead(404).end('404');s.writeHead(200,{'Content-Type':x.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});s.end(d)})}).listen(5181)"
       ],
       "port": 5181
+    },
+    {
+      "name": "chat-ui",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const h=require('http'),f=require('fs'),p=require('path');const r=p.resolve('week-3/과제/q4-chat-ui');h.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const x=p.join(r,u);if(!x.startsWith(r))return s.writeHead(403).end();f.readFile(x,(e,d)=>{if(e)return s.writeHead(404).end('404');s.writeHead(200,{'Content-Type':x.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});s.end(d)})}).listen(5182)"
+      ],
+      "port": 5182
+    },
+    {
+      "name": "chat-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "week-3/과제/q4-chat-ui/server.js"
+      ],
+      "port": 3000
     }
   ]
 }

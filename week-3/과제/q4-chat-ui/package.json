@@ -1,0 +1,17 @@
+{
+  "name": "q4-chat-ui",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "express": "^5.3.0"
+  }
+}
