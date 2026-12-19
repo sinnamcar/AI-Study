@@ -1,0 +1,5 @@
+# Vercel 업로드에서 뺄 파일 (API 키는 Vercel 환경변수로 따로 넣는다)
+.env
+.env.*
+!.env.example
+node_modules

@@ -48,6 +48,16 @@ function buildSystemPrompt(moodId) {
 }
 
 // ── Middleware ───────────────────────────────
+// CORS: index.html 을 파일로 직접 연 경우(Origin: null 등) 로컬 개발 때만 허용한다. Vercel 배포에서는 꺼짐.
+if (!process.env.VERCEL) {
+  app.use('/api', (req, res, next) => {
+    res.set('Access-Control-Allow-Origin', '*');
+    res.set('Access-Control-Allow-Headers', 'Content-Type');
+    res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    next();
+  });
+}
 app.use(express.json({ limit: '1mb' }));
 app.use(express.static(__dirname, { dotfiles: 'deny' }));
 

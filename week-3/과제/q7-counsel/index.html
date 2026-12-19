@@ -157,7 +157,9 @@
     // ========================================
     // 📡 API (server.js 의 /api/chat → Claude)
     // ========================================
-    const API_BASE_URL = '/api';
+    // 서버(http)로 열었으면 같은 주소의 /api, index.html 파일을 직접 열었으면 로컬 서버(3007)로 보낸다
+    const SERVED_OVER_HTTP = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    const API_BASE_URL = SERVED_OVER_HTTP ? '/api' : 'http://localhost:3007/api';
 
     // 화면의 메시지 목록을 서버가 받는 history 형식으로 바꾼다 (기분 선택·오류 메시지는 제외)
     const toHistory = (messages) => messages
@@ -173,7 +175,9 @@
           body: JSON.stringify({ message, history, mood }),
         });
       } catch (e) {
-        throw new Error('서버에 연결하지 못했어요. server.js 가 켜져 있는지 확인해 주세요.');
+        throw new Error(SERVED_OVER_HTTP
+          ? '서버에 연결하지 못했어요. server.js 가 켜져 있는지 확인해 주세요.'
+          : '서버에 연결하지 못했어요. server.js 를 켠 뒤 http://localhost:3007 로 열어 주세요.');
       }
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) throw new Error(json?.message || `요청이 실패했어요 (${res.status})`);
