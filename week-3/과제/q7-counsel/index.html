@@ -116,6 +116,7 @@
       Wind: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/></svg>,
       Phone: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>,
       Trash: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>,
+      Home: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>,
       Leaf: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6"/></svg>,
     };
 
@@ -216,13 +217,17 @@
     const STORAGE_KEY = 'maeum-shimpyo-v1';
     const ChatContext = createContext(null);
 
+    // 화면을 옮길 때, 메시지가 하나도 없는 빈 상담은 목록에서 치운다
+    const dropEmpty = (sessions, keepId) => sessions.filter((s) => s.messages.length > 0 || s.id === keepId);
+
     function chatReducer(state, action) {
       switch (action.type) {
         case 'NEW_SESSION': {
           const s = { id: uid(), title: '새 상담', mood: null, updatedAt: now(), crisis: false, messages: [] };
-          return { ...state, sessions: [s, ...state.sessions], activeId: s.id };
+          return { ...state, sessions: [s, ...dropEmpty(state.sessions)], activeId: s.id };
         }
-        case 'SELECT': return { ...state, activeId: action.id };
+        case 'SELECT': return { ...state, sessions: dropEmpty(state.sessions, action.id), activeId: action.id };
+        case 'GO_HOME': return { ...state, sessions: dropEmpty(state.sessions), activeId: null };
         case 'DELETE': {
           const sessions = state.sessions.filter((s) => s.id !== action.id);
           return { ...state, sessions, activeId: state.activeId === action.id ? (sessions[0]?.id ?? null) : state.activeId };
@@ -238,7 +243,11 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        // 지난 대화는 그대로 두고, 앱을 열면 항상 시작 화면부터 보여 준다
+        if (raw) {
+          const saved = JSON.parse(raw);
+          return { sessions: dropEmpty(saved.sessions || []), activeId: null };
+        }
       } catch (e) {}
       return { sessions: SEED_SESSIONS, activeId: null };
     }
@@ -333,11 +342,15 @@
           {open && <div className="fixed inset-0 z-30 bg-sage-900/20 md:hidden" onClick={onClose} />}
           <aside className={`fixed md:static z-40 inset-y-0 left-0 w-72 shrink-0 bg-cream-100 border-r border-cream-200 flex flex-col transition-transform md:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`} aria-label="상담 목록">
             <div className="px-5 pt-6 pb-4 flex items-center gap-2">
-              <span className="w-9 h-9 rounded-xl bg-sage-600 text-white flex items-center justify-center"><Icon.Leaf /></span>
-              <div>
-                <p className="font-bold text-lg leading-tight">마음쉼표</p>
-                <p className="text-xs text-sage-500">AI 마음 대화</p>
-              </div>
+              <button type="button" onClick={() => { dispatch({ type: 'GO_HOME' }); onClose(); }}
+                aria-label="시작 화면으로" title="시작 화면으로"
+                className="flex items-center gap-2 rounded-xl -m-1 p-1 hover:bg-cream-200/60 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-400">
+                <span className="w-9 h-9 rounded-xl bg-sage-600 text-white flex items-center justify-center"><Icon.Leaf /></span>
+                <span className="text-left">
+                  <span className="block font-bold text-lg leading-tight">마음쉼표</span>
+                  <span className="block text-xs text-sage-500">AI 마음 대화</span>
+                </span>
+              </button>
               <IconButton label="메뉴 닫기" onClick={onClose} className="ml-auto md:hidden"><Icon.X /></IconButton>
             </div>
 
@@ -388,7 +401,7 @@
     }
 
     function ChatHeader({ session, onMenu, onBreathe }) {
-      const { typingId } = useChat();
+      const { typingId, dispatch } = useChat();
       const mood = MOODS.find((m) => m.id === session?.mood);
       const typing = session && typingId === session.id;
       return (
@@ -403,7 +416,14 @@
             <p className="text-xs text-sage-500" aria-live="polite">{typing ? '답장을 쓰고 있어요…' : '언제든 이야기를 들을게요'}</p>
           </div>
           {mood && <Badge className="ml-2 hidden sm:inline-flex">{mood.emoji} {mood.label}</Badge>}
-          <IconButton label="호흡하기" onClick={onBreathe} className="ml-auto"><Icon.Wind /></IconButton>
+          <div className="ml-auto flex items-center gap-1">
+            <IconButton label="호흡하기" onClick={onBreathe}><Icon.Wind /></IconButton>
+            <button type="button" onClick={() => dispatch({ type: 'GO_HOME' })}
+              className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium text-sage-700 hover:bg-sage-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sage-400">
+              <Icon.Home /><span className="hidden sm:inline">처음으로</span>
+              <span className="sr-only sm:hidden">처음으로</span>
+            </button>
+          </div>
         </header>
       );
     }
