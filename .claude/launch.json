@@ -55,6 +55,23 @@
       "port": 5184
     },
     {
+      "name": "counsel",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "const h=require('http'),f=require('fs'),p=require('path');const r=p.resolve('week-3/과제/q7-counsel');h.createServer((q,s)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const x=p.join(r,u);if(!x.startsWith(r))return s.writeHead(403).end();f.readFile(x,(e,d)=>{if(e)return s.writeHead(404).end('404');s.writeHead(200,{'Content-Type':x.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});s.end(d)})}).listen(5185)"
+      ],
+      "port": 5185
+    },
+    {
+      "name": "counsel-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "week-3/과제/q7-counsel/server.js"
+      ],
+      "port": 3007
+    },
+    {
       "name": "imagine-server",
       "runtimeExecutable": "node",
       "runtimeArgs": [
