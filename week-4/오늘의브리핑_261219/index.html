@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘의 브리핑 · 2026.12.19</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --ink: #1a1d23;
+    --sub: #6b7280;
+    --line: #e5e7eb;
+    --up: #e5484d;
+    --down: #2f6fed;
+    --accent: #0f766e;
+    --cold: #3b82f6;
+    --warm: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #fff;
+    padding: 48px 24px 88px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  main.wrap { padding: 0 20px; }
+  header .date { opacity: .7; font-size: 15px; letter-spacing: .02em; }
+  header h1 { margin: 6px 0 8px; font-size: 38px; letter-spacing: -.02em; }
+  header p { margin: 0; opacity: .8; }
+
+  /* 요약 카드 */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: -56px;
+  }
+  .stat {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .08);
+  }
+  .stat .label { font-size: 13px; color: var(--sub); }
+  .stat .value { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0; }
+  .stat .chg { font-size: 14px; font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+
+  nav.toc {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin: 28px 0 8px;
+  }
+  nav.toc a {
+    text-decoration: none; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line);
+    padding: 6px 14px; border-radius: 999px; font-size: 14px;
+  }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+  section { margin: 36px 0 56px; scroll-margin-top: 16px; }
+  section > h2 {
+    font-size: 26px; margin: 0 0 4px; letter-spacing: -.02em;
+    display: flex; align-items: center; gap: 10px;
+  }
+  section > .lead { color: var(--sub); margin: 0 0 18px; }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 22px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+    margin-bottom: 16px;
+  }
+  .card h3 { margin: 0 0 12px; font-size: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid2 > .card { margin-bottom: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--sub); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
+
+  .callout {
+    background: #ecfdf5; border-left: 4px solid var(--accent);
+    padding: 12px 16px; border-radius: 8px; margin: 0 0 16px;
+  }
+  .callout.cold { background: #eff6ff; border-color: var(--cold); }
+
+  /* 10일 기온 막대 */
+  .temps { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; align-items: end; }
+  .day { text-align: center; font-size: 12px; }
+  .day .name { font-weight: 700; font-size: 13px; }
+  .day .wx { color: var(--sub); height: 18px; }
+  .bar-area { position: relative; height: 150px; margin: 6px auto; width: 14px; }
+  .bar {
+    position: absolute; left: 0; width: 14px; border-radius: 7px;
+    background: linear-gradient(to top, var(--cold), var(--warm));
+  }
+  .zero-line { position: absolute; left: -40px; right: -40px; border-top: 1px dashed #cbd5e1; }
+  .day .hi { color: var(--up); font-weight: 700; }
+  .day .lo { color: var(--down); font-weight: 700; }
+  .day.today .name { color: var(--accent); }
+
+  ul.tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  ul.tags li { padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  ul.tags li.up { background: #fef2f2; }
+  ul.tags li.down { background: #eff6ff; }
+
+  ol.news { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+  ol.news li {
+    counter-increment: n; position: relative;
+    padding: 14px 0 14px 44px; border-bottom: 1px solid var(--line);
+  }
+  ol.news li:last-child { border-bottom: none; }
+  ol.news li::before {
+    content: counter(n); position: absolute; left: 0; top: 14px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: #0f172a; color: #fff; font-weight: 700; font-size: 14px;
+    display: grid; place-items: center;
+  }
+  ol.news b { display: block; }
+  ol.news span { color: var(--sub); font-size: 14px; }
+
+  /* 캡처 이미지 */
+  figure { margin: 0; }
+  figure img {
+    width: 100%; display: block; border-radius: 12px; border: 1px solid var(--line);
+    cursor: zoom-in; transition: transform .15s;
+  }
+  figure img:hover { transform: translateY(-2px); }
+  figcaption { font-size: 13px; color: var(--sub); margin-top: 6px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .shots .wide { grid-column: 1 / -1; }
+
+  /* 확대 보기 */
+  #lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,.85);
+    display: none; align-items: center; justify-content: center; padding: 24px; z-index: 10;
+    cursor: zoom-out;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+
+  footer { color: var(--sub); font-size: 13px; padding: 24px 0 48px; border-top: 1px solid var(--line); }
+  footer a { color: var(--sub); }
+
+  @media (max-width: 800px) {
+    .summary { grid-template-columns: 1fr 1fr; }
+    .grid2, .shots { grid-template-columns: 1fr; }
+    .temps { grid-template-columns: repeat(5, 1fr); row-gap: 18px; }
+    header h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="date">2026년 12월 19일 토요일 · 오후 4시쯤 기준</div>
+    <h1>오늘의 브리핑</h1>
+    <p>날씨 · 주식 · 뉴스를 한 페이지에 모았어요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="summary">
+    <div class="stat">
+      <div class="label">서울 현재 기온</div>
+      <div class="value">-0.3℃</div>
+      <div class="chg down">체감 -3.3℃ · 어제보다 1℃↓</div>
+    </div>
+    <div class="stat">
+      <div class="label">코스피 (12.18 마감)</div>
+      <div class="value">5,150.48</div>
+      <div class="chg down">▼ 3.18 (-0.06%)</div>
+    </div>
+    <div class="stat">
+      <div class="label">나스닥 (12.19 06:00)</div>
+      <div class="value">24,888.18</div>
+      <div class="chg up">▲ 468.00 (+1.92%)</div>
+    </div>
+    <div class="stat">
+      <div class="label">원/달러</div>
+      <div class="value">1,345.00</div>
+      <div class="chg up">▲ 3.20 (+0.24%)</div>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <a href="#weather">☀️ 날씨</a>
+    <a href="#stock">📈 주식</a>
+    <a href="#news">📰 뉴스</a>
+  </nav>
+
+  <!-- 날씨 -->
+  <section id="weather">
+    <h2>☀️ 날씨</h2>
+    <p class="lead">서울 동작구 신대방제2동 · 기상청 날씨누리</p>
+
+    <div class="callout cold">
+      찬 공기가 내려와 <b>내일 아침 -6℃</b>까지 떨어져요. <b>26일부터는 낮에도 영하</b>인 강추위가 와요.
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>지금 날씨</h3>
+        <table>
+          <tr><th>현재 기온</th><td class="num">-0.3℃ (체감 -3.3℃)</td></tr>
+          <tr><th>오늘 최저 / 최고</th><td class="num">-5℃ / 1℃</td></tr>
+          <tr><th>습도</th><td class="num">29%</td></tr>
+          <tr><th>바람</th><td class="num">서풍 2.4m/s</td></tr>
+          <tr><th>일출 / 일몰</th><td class="num">07:42 / 17:16</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>공기 질</h3>
+        <table>
+          <tr><th>초미세먼지 (PM2.5)</th><td class="num">11㎍/m³ · <b style="color:var(--accent)">좋음</b></td></tr>
+          <tr><th>미세먼지 (PM10)</th><td class="num">17㎍/m³ · <b style="color:var(--accent)">좋음</b></td></tr>
+          <tr><th>오존</th><td class="num">0.039ppm · 보통</td></tr>
+          <tr><th>특보</th><td class="num">이 지역 특보 없음</td></tr>
+          <tr><th>측정소</th><td class="num">구로구 (15:00 기준)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>앞으로 열흘 기온</h3>
+      <div class="temps" id="temps"></div>
+    </div>
+
+    <div class="shots">
+      <figure class="wide">
+        <img src="images/01_날씨_현재날씨_지도.png" alt="기상청 현재 날씨와 전국 지도">
+        <figcaption>현재 날씨와 전국 관측 지도</figcaption>
+      </figure>
+      <figure class="wide">
+        <img src="images/02_날씨_일별예보.png" alt="기상청 일별 예보">
+        <figcaption>일별 예보 (19일~28일)</figcaption>
+      </figure>
+      <figure class="wide">
+        <img src="images/03_날씨_시간별예보.png" alt="기상청 시간별 예보 그래프">
+        <figcaption>시간별 예보</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 주식 -->
+  <section id="stock">
+    <h2>📈 주식</h2>
+    <p class="lead">오늘은 토요일이라 장이 쉬어요. 국내는 12월 18일(금) 마감 기준이에요.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>국내 지수</h3>
+        <table>
+          <tr><th>지수</th><th class="num">종가</th><th class="num">등락</th></tr>
+          <tr><td>코스피</td><td class="num">5,150.48</td><td class="num down">▼ -0.06%</td></tr>
+          <tr><td>코스닥</td><td class="num">746.92</td><td class="num up">▲ +0.47%</td></tr>
+          <tr><td>코스피200</td><td class="num">790.88</td><td class="num up">▲ +0.01%</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>미국 지수</h3>
+        <table>
+          <tr><th>지수</th><th class="num">종가</th><th class="num">등락</th></tr>
+          <tr><td>나스닥</td><td class="num">24,888.18</td><td class="num up">▲ +1.92%</td></tr>
+          <tr><td>다우</td><td class="num">49,574.63</td><td class="num up">▲ +1.23%</td></tr>
+          <tr><td>S&amp;P 500</td><td class="num">7,301.33</td><td class="num up">▲ +1.46%</td></tr>
+          <tr><td>필라델피아 반도체</td><td class="num">10,194.41</td><td class="num up">▲ +0.14%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>국내 테마 흐름 (12.18)</h3>
+      <ul class="tags">
+        <li class="up">조선 +4.87%</li>
+        <li class="up">원전 +3.59% · 4일째 상위권</li>
+        <li class="up">건설 +3.53%</li>
+        <li class="up">자동차 +2.52%</li>
+        <li class="up">철강 +1.44%</li>
+        <li class="down">화장품 -1.46% · 4일째 약세</li>
+      </ul>
+      <p style="margin:12px 0 0;color:var(--sub);font-size:14px">
+        눈에 띈 종목: 현대모비스 +6.41% (램프사업부 매각 소식), 현대차 +3.58%
+      </p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>시가총액 상위 5종목</h3>
+        <table>
+          <tr><th>종목</th><th class="num">종가</th><th class="num">등락률</th></tr>
+          <tr><td>삼성전자</td><td class="num">177,800</td><td class="num down">-0.67%</td></tr>
+          <tr><td>SK하이닉스</td><td class="num">1,224,000</td><td class="num">0.00%</td></tr>
+          <tr><td>삼성전자우</td><td class="num">151,700</td><td class="num down">-0.52%</td></tr>
+          <tr><td>SK스퀘어</td><td class="num">713,000</td><td class="num down">-1.25%</td></tr>
+          <tr><td>LG에너지솔루션</td><td class="num">351,500</td><td class="num down">-1.95%</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>환율 · 원자재 · 금리</h3>
+        <table>
+          <tr><td>원/달러</td><td class="num">1,345.00원</td></tr>
+          <tr><td>원/100엔 · 원/유로</td><td class="num">831.25원 · 1,434.44원</td></tr>
+          <tr><td>WTI 유가</td><td class="num">81.25달러</td></tr>
+          <tr><td>금</td><td class="num">3,651.93달러</td></tr>
+          <tr><td>기준금리 (한국 / 미국)</td><td class="num">3.25% / 4.25%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:16px">
+      미국은 <b>기술주 강세</b>로 3대 지수가 사흘째 함께 올랐어요.
+      시가총액 상위 종목 중 앤트로픽 +12.78%, 테슬라 +4.60%, 마이크로소프트 +2.95%가 많이 올랐어요.
+    </div>
+
+    <div class="shots">
+      <figure class="wide">
+        <img src="images/04_국내증시_지수.png" alt="국내 지수 차트">
+        <figcaption>국내 지수 (코스피 · 코스닥 · 코스피200)</figcaption>
+      </figure>
+      <figure>
+        <img src="images/05_국내증시_테마흐름.png" alt="테마 순환 흐름 그래프">
+        <figcaption>테마 순환 흐름</figcaption>
+      </figure>
+      <figure>
+        <img src="images/06_국내증시_업종지도.png" alt="국내 업종 지도">
+        <figcaption>국내 업종 지도</figcaption>
+      </figure>
+      <figure>
+        <img src="images/07_국내증시_시가총액순위.png" alt="시가총액 순위">
+        <figcaption>시가총액 순위</figcaption>
+      </figure>
+      <figure>
+        <img src="images/08_국내증시_투자자별수급.png" alt="투자자별 수급">
+        <figcaption>투자자별 수급 (최근 7거래일)</figcaption>
+      </figure>
+      <figure>
+        <img src="images/09_해외증시_미국지수_AI브리핑.png" alt="미국 지수와 AI 브리핑">
+        <figcaption>미국 지수와 요약</figcaption>
+      </figure>
+      <figure>
+        <img src="images/10_해외증시_세계지도.png" alt="세계 증시 지도">
+        <figcaption>오늘의 세계 증시</figcaption>
+      </figure>
+      <figure class="wide">
+        <img src="images/11_환율_원자재_금리.png" alt="환율 원자재 금리 차트">
+        <figcaption>주요 지표 (환율 · 원자재 · 금리)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 뉴스 -->
+  <section id="news">
+    <h2>📰 뉴스</h2>
+    <p class="lead">다음 뉴스 "이 시각 주요 뉴스" · 오후 4시쯤</p>
+
+    <div class="card">
+      <ol class="news">
+        <li><b>한미 정상회담: 트럼프, 전작권 질문에 주한미군 철수 거론</b><span>전작권 전환에는 뚜렷한 진전이 없었어요. · 뉴시스</span></li>
+        <li><b>골프 대신 '라이브러리 바'에서 즉흥 회담</b><span>트럼프 대통령의 개인 공간에서 만났어요. · 한겨레, 뉴스1</span></li>
+        <li><b>무역적자 대응 카드: 삼성 1,330억 달러 · SK 440억 달러</b><span>미국 투자 계획을 내놓았어요. · 서울경제</span></li>
+        <li><b>조희대 대법원장 탄핵 갈등 고조</b><span>과학기술원 학생들도 대학가 시국 선언에 함께했어요. · 아이뉴스24</span></li>
+        <li><b>유엔 차기 사무총장 선출 난항</b><span>65년 만에 임시 수장 체제가 될 수 있어요. · 뉴스1</span></li>
+        <li><b>"4억 줘도 못 산다" 31개월째 오른 서울 빌라</b><span>파이낸셜뉴스</span></li>
+        <li><b>"AI 체르노빌 터질 수도" 구글 핵심 연구원의 경고</b><span>한국경제</span></li>
+      </ol>
+    </div>
+
+    <div class="shots">
+      <figure>
+        <img src="images/12_뉴스_주요뉴스.png" alt="다음 뉴스 주요 뉴스">
+        <figcaption>이 시각 주요 뉴스</figcaption>
+      </figure>
+      <figure>
+        <img src="images/13_뉴스_실시간트렌드.png" alt="다음 뉴스 실시간 트렌드">
+        <figcaption>실시간 트렌드</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer>
+    출처:
+    <a href="https://www.weather.go.kr/w/index.do">기상청 날씨누리</a> ·
+    <a href="https://finance.daum.net/domestic">다음 금융</a> ·
+    <a href="https://news.daum.net/">다음 뉴스</a>
+    <br>캡처는 Playwright(Chromium)로 찍었어요. 이미지를 누르면 크게 볼 수 있어요.
+  </footer>
+</main>
+
+<div id="lightbox"><img alt=""></div>
+
+<script>
+  // 10일 기온 막대 그래프
+  const days = [
+    { d: '19(토)', wx: '구름많음', lo: -5, hi: 1, today: true },
+    { d: '20(일)', wx: '흐림', lo: -6, hi: 3 },
+    { d: '21(월)', wx: '맑음', lo: -3, hi: 3 },
+    { d: '22(화)', wx: '맑음', lo: -1, hi: 6 },
+    { d: '23(수)', wx: '맑음', lo: -1, hi: 7 },
+    { d: '24(목)', wx: '흐림', lo: 1, hi: 6 },
+    { d: '25(금)', wx: '맑음', lo: -1, hi: 2 },
+    { d: '26(토)', wx: '맑음', lo: -6, hi: -2 },
+    { d: '27(일)', wx: '맑음', lo: -9, hi: -2 },
+    { d: '28(월)', wx: '맑음', lo: -8, hi: -1 },
+  ];
+  const MIN = -10, MAX = 8, H = 150;
+  const y = t => (t - MIN) / (MAX - MIN) * H;
+  document.getElementById('temps').innerHTML = days.map(x => `
+    <div class="day${x.today ? ' today' : ''}">
+      <div class="name">${x.d}</div>
+      <div class="wx">${x.wx}</div>
+      <div class="hi">${x.hi}°</div>
+      <div class="bar-area">
+        <div class="zero-line" style="bottom:${y(0)}px"></div>
+        <div class="bar" style="bottom:${y(x.lo)}px;height:${y(x.hi) - y(x.lo)}px"></div>
+      </div>
+      <div class="lo">${x.lo}°</div>
+    </div>`).join('');
+
+  // 이미지 확대 보기
+  const lb = document.getElementById('lightbox');
+  document.querySelectorAll('figure img').forEach(img => {
+    img.addEventListener('click', () => {
+      lb.querySelector('img').src = img.src;
+      lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>
