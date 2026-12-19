@@ -87,6 +87,15 @@
         "week-3/과제/q4-chat-ui/server.js"
       ],
       "port": 3000
+    },
+    {
+      "name": "todo-server",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "week-4/todo/server.js"
+      ],
+      "port": 3010,
+      "env": { "PORT": "3010" }
     }
   ]
 }
