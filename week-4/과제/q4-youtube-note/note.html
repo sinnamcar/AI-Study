@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[클로드코드 입문] 공부 노트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --paper:#faf7f2; --ink:#1f1d1a; --muted:#6b655c; --line:#e4ddd1;
+    --accent:#c8553d; --accent-soft:#f6e3dc; --v1:#c8553d; --v2:#2f6f6a; --v3:#6a4c93;
+    --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.7;font-size:17px}
+  .wrap{max-width:880px;margin:0 auto;padding:56px 24px 80px}
+  .kicker{font-size:13px;letter-spacing:.14em;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(38px,7vw,58px);line-height:1.2;margin:8px 0 6px;letter-spacing:-.02em;color:#1e3a8a}
+  .sub{color:var(--muted);margin:0 0 36px;font-size:15px}
+
+  /* hero: time */
+  .time{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;
+    background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 28px}
+  .time .box{text-align:center}
+  .time .label{font-size:15px;color:var(--muted);font-weight:600}
+  .time .num{font-size:clamp(64px,13vw,112px);font-weight:800;line-height:1;letter-spacing:-.04em}
+  .time .num small{font-size:.32em;font-weight:700;margin-left:4px;letter-spacing:0}
+  .time .note{font-size:13px;color:var(--muted);margin-top:6px}
+  .time .read .num{color:var(--accent)}
+  .time .arrow{font-size:28px;color:var(--line);font-weight:300}
+  .saved{text-align:center;margin:14px 0 0;font-size:15px;color:var(--muted)}
+  .saved b{color:var(--ink)}
+
+  /* videos */
+  .videos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:28px 0 8px}
+  .vid{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    text-decoration:none;color:inherit;border-top:4px solid var(--c);transition:transform .15s}
+  .vid:hover{transform:translateY(-2px)}
+  .vid .tag{font-weight:800;color:var(--c);font-size:14px}
+  .vid .t{font-size:14px;font-weight:600;line-height:1.45;margin:4px 0 6px}
+  .vid .m{font-size:12px;color:var(--muted)}
+  .warn{font-size:13.5px;color:var(--muted);background:#f1ece3;border-radius:10px;padding:10px 14px;margin-top:10px}
+
+  section{margin-top:64px}
+  h2{font-size:26px;margin:0 0 20px;letter-spacing:-.01em;display:flex;align-items:baseline;gap:12px}
+  h2 .n{font-size:14px;color:#fff;background:var(--ink);border-radius:999px;padding:2px 10px;font-weight:700}
+
+  /* core 5 */
+  .core{list-style:none;padding:0;margin:0;counter-reset:c}
+  .core li{counter-increment:c;display:grid;grid-template-columns:48px 1fr;gap:4px 14px;
+    padding:18px 0;border-bottom:1px solid var(--line)}
+  .core li::before{content:counter(c);grid-row:span 2;font-size:34px;font-weight:800;color:var(--accent);line-height:1}
+  .core b{font-size:18.5px}
+  .core p{margin:0;color:#3d3933;font-size:15.5px}
+  .refs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .ref{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;color:#fff;background:var(--c);text-decoration:none}
+
+  /* diff table */
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;min-width:680px;font-size:14.5px}
+  th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:0}
+  thead th{font-size:13px;color:#fff}
+  thead th:first-child{background:var(--ink)}
+  thead th.c1{background:var(--v1)} thead th.c2{background:var(--v2)} thead th.c3{background:var(--v3)}
+  tbody th{width:120px;background:#f6f2ea;font-weight:700}
+  code{font-family:Consolas,monospace;font-size:.9em;background:#f1ece3;padding:1px 5px;border-radius:4px}
+  .tip{margin-top:14px;padding:14px 18px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;font-size:15px}
+
+  /* scenes */
+  .scenes{display:grid;gap:12px}
+  .scene{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;
+    text-decoration:none;color:inherit;transition:border-color .15s, box-shadow .15s}
+  .scene:hover{border-color:var(--c);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .scene .play{width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;
+    display:grid;place-items:center;font-size:16px;padding-left:3px}
+  .scene .ts{font-size:13px;font-weight:700;color:var(--c)}
+  .scene .d{font-weight:600;font-size:16px;line-height:1.45}
+  .scene .go{font-size:13px;color:var(--muted);white-space:nowrap}
+
+  /* today */
+  .today{background:var(--ink);color:#f5f1ea;border-radius:20px;padding:30px 30px 26px}
+  .today .k{font-size:13px;letter-spacing:.14em;color:#f0a58f;font-weight:700}
+  .today h3{font-size:26px;margin:6px 0 10px}
+  .today p{color:#cfc8bc;margin:0 0 14px;font-size:15.5px}
+  .today pre{background:#2c2925;border-radius:12px;padding:16px 18px;margin:0 0 14px;white-space:pre-wrap;
+    font-family:Pretendard,"Malgun Gothic",sans-serif;font-size:15.5px;line-height:1.7;color:#fff;position:relative}
+  .copy{position:absolute;top:10px;right:10px;background:#45403a;color:#fff;border:0;border-radius:8px;
+    padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+  .copy:hover{background:var(--accent)}
+  .today a{color:#f0a58f}
+
+  footer{margin-top:56px;font-size:13px;color:var(--muted);text-align:center}
+
+  @media (max-width:640px){
+    .time{grid-template-columns:1fr;padding:24px}
+    .time .arrow{display:none}
+    .time .read{border-top:1px dashed var(--line);padding-top:20px}
+    .videos{grid-template-columns:1fr}
+    .scene{grid-template-columns:auto 1fr}
+    .scene .go{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">STUDY NOTE · 2026.12.25</div>
+  <h1>[클로드코드 입문] 공부 노트</h1>
+  <p class="sub">유튜브 영상 3편의 한국어 자막을 읽고 정리했습니다.</p>
+
+  <div class="time">
+    <div class="box watch">
+      <div class="label">🎬 영상 3편 전부 보기</div>
+      <div class="num">26<small>분</small></div>
+      <div class="note">정확히 26분 10초</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="box read">
+      <div class="label">📖 이 노트 읽기</div>
+      <div class="num">4<small>분</small></div>
+      <div class="note">약 1,900자 · 1분에 500자 기준</div>
+    </div>
+  </div>
+  <p class="saved">노트만 읽으면 <b>약 22분</b>이 줄어듭니다.</p>
+
+  <div class="videos">
+    <a class="vid" style="--c:var(--v1)" href="https://www.youtube.com/watch?v=Qv3J47JUNOc" target="_blank">
+      <div class="tag">영상 ①</div>
+      <div class="t">AI 써도 일이 안 줄었던 이유 | 10분만에 나만의 AI 에이전트 만들기 (클로드 코드)</div>
+      <div class="m">딸깍 사장 · 13:08</div>
+    </a>
+    <a class="vid" style="--c:var(--v2)" href="https://www.youtube.com/watch?v=mP0WxAmvoc0" target="_blank">
+      <div class="tag">영상 ②</div>
+      <div class="t">클로드 AI 에이전트 만드는 가장 쉽고 빠른 방법 | 업무 자동화 기초 사용법</div>
+      <div class="m">딸깍 사장 · 5:02</div>
+    </a>
+    <a class="vid" style="--c:var(--v3)" href="https://www.youtube.com/watch?v=u2MlFebvJFA" target="_blank">
+      <div class="tag">영상 ③</div>
+      <div class="t">클로드 듀엣 8분 만에 마스터하기 (완벽 가이드)</div>
+      <div class="m">Jay Choi · 8:00</div>
+    </a>
+  </div>
+  <div class="warn">⚠️ ③은 클로드 코드가 아니라 <b>클로드 듀엣</b>(먼저 말을 거는 비서형 에이전트) 영상입니다. 같은 계정·기억·스킬을 함께 써서 같이 묶었습니다. 자동 자막에서 "클라우드"로 잘못 받아써진 곳은 모두 "클로드"로 고쳤습니다.</div>
+
+  <!-- 1 -->
+  <section>
+    <h2><span class="n">1</span>세 영상이 모두 말하는 핵심 5가지</h2>
+    <ol class="core">
+      <li><b>에이전트에게는 질문이 아니라 목표를 준다.</b>
+        <div><p>채팅은 답만 주고 일은 내가 합니다. 에이전트는 목표를 받으면 무엇부터 할지 정하고, 직접 하고, 확인까지 합니다. ③은 "내가 열어서 묻는 게 아니라 에이전트가 먼저 말을 건다"고 표현합니다.</p>
+        <div class="refs"><a class="ref" style="--c:var(--v1)" target="_blank" href="https://www.youtube.com/watch?v=Qv3J47JUNOc&t=68s">①1:08</a><a class="ref" style="--c:var(--v2)" target="_blank" href="https://www.youtube.com/watch?v=mP0WxAmvoc0&t=0s">②0:00</a><a class="ref" style="--c:var(--v3)" target="_blank" href="https://www.youtube.com/watch?v=u2MlFebvJFA&t=69s">③1:09</a></div></div></li>
+      <li><b>유료 요금제(Pro, 월 20달러)부터 쓸 수 있다.</b>
+        <div><p>무료 요금제로는 쓸 수 없습니다.</p>
+        <div class="refs"><a class="ref" style="--c:var(--v1)" target="_blank" href="https://www.youtube.com/watch?v=Qv3J47JUNOc&t=137s">①2:17</a><a class="ref" style="--c:var(--v2)" target="_blank" href="https://www.youtube.com/watch?v=mP0WxAmvoc0&t=25s">②0:25</a><a class="ref" style="--c:var(--v3)" target="_blank" href="https://www.youtube.com/watch?v=u2MlFebvJFA&t=91s">③1:31</a></div></div></li>
+      <li><b>처음에 '나에 대한 맥락'을 한 번 넣어 두면 그다음부터 쉬워진다.</b>
+        <div><p>에이전트는 매번 첫 출근입니다. 안내 문서나 기억 파일을 남겨 두면 다시 설명하지 않아도 됩니다. ①은 안내 문서와 브랜드 문서, ②는 CLAUDE.md, ③은 클로드 계정에 쌓인 기억·스킬을 물려받는 방식입니다.</p>
+        <div class="refs"><a class="ref" style="--c:var(--v1)" target="_blank" href="https://www.youtube.com/watch?v=Qv3J47JUNOc&t=271s">①4:31</a><a class="ref" style="--c:var(--v2)" target="_blank" href="https://www.youtube.com/watch?v=mP0WxAmvoc0&t=116s">②1:56</a><a class="ref" style="--c:var(--v3)" target="_blank" href="https://www.youtube.com/watch?v=u2MlFebvJFA&t=22s">③0:22</a></div></div></li>
+      <li><b>권한은 조심스럽게 시작한다. 되돌릴 수 없는 일은 사람이 한다.</b>
+        <div><p>①은 "올리기는 내 손으로, 초안까지만", ②는 "돈 나가는 일은 초안까지만, 틀려도 되돌릴 수 있는 일만 맡긴다", ③은 "규칙은 처음엔 보수적으로 잡고 천천히 푼다"고 말합니다.</p>
+        <div class="refs"><a class="ref" style="--c:var(--v1)" target="_blank" href="https://www.youtube.com/watch?v=Qv3J47JUNOc&t=461s">①7:41</a><a class="ref" style="--c:var(--v2)" target="_blank" href="https://www.youtube.com/watch?v=mP0WxAmvoc0&t=92s">②1:32</a><a class="ref" style="--c:var(--v3)" target="_blank" href="https://www.youtube.com/watch?v=u2MlFebvJFA&t=249s">③4:09</a></div></div></li>
+      <li><b>사용량이 빨리 닳는다. 확인하면서 써야 한다.</b>
+        <div><p>①은 카드뉴스 한 벌이 사용량을 꽤 쓴다, ②는 똑똑한 모델일수록 빨리 쓴다, ③은 듀엣이 채팅보다 주간 한도에 더 빨리 닿는다고 말합니다.</p>
+        <div class="refs"><a class="ref" style="--c:var(--v1)" target="_blank" href="https://www.youtube.com/watch?v=Qv3J47JUNOc&t=714s">①11:54</a><a class="ref" style="--c:var(--v2)" target="_blank" href="https://www.youtube.com/watch?v=mP0WxAmvoc0&t=71s">②1:11</a><a class="ref" style="--c:var(--v3)" target="_blank" href="https://www.youtube.com/watch?v=u2MlFebvJFA&t=268s">③4:28</a></div></div></li>
+    </ol>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2><span class="n">2</span>영상끼리 말이 다른 부분</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>주제</th><th class="c1">① 딸깍 사장 (13분)</th><th class="c2">② 딸깍 사장 (5분)</th><th class="c3">③ Jay Choi (듀엣)</th></tr></thead>
+        <tbody>
+          <tr><th>'에이전트'가 뭐냐</th><td>우리말로 쓴 <b>업무 지시서 파일 하나</b> (<code>.claude/agents</code> 안)</td><td><b>클로드 코드 자체</b>가 에이전트</td><td>클로드 코드와 다른 <b>별도 제품 듀엣</b></td></tr>
+          <tr><th>모델 고르기</th><td>손대지 말고 앱이 골라 준 그대로</td><td>Opus 5.5, 노력 '중간'으로 직접 고른다</td><td>듀엣 설정에서 고르고, 5.5 정도면 충분</td></tr>
+          <tr><th>맥락 넣는 법</th><td>폴더에 자료를 넣고 → 안내 문서 + 브랜드 문서를 만들게 한다</td><td>프롬프트 한 줄로 CLAUDE.md를 30초 만에</td><td>할 것 없음. 계정의 기억·스킬을 자동으로 물려받는다</td></tr>
+          <tr><th>배운 걸 굳히는 법</th><td>에이전트 전용 <b>기억 파일</b> ("앞으로도 적용될 피드백만")</td><td><b>스킬</b>로 만들어 달라고 한다</td><td>모든 채널이 <b>하나의 기억</b>을 함께 쓴다</td></tr>
+          <tr><th>얼마나 맡기나</th><td>하나를 믿을 때까지 다듬은 뒤 둘째를 만든다</td><td>5분 만에 커넥터·원격 제어·매일 8시 예약까지</td><td>몇 시간마다 앱을 확인하며 먼저 알려 준다</td></tr>
+          <tr><th>어디서 쓰나</th><td>윈도우 데스크톱 앱</td><td>데스크톱 앱 + 휴대폰 원격 제어 (컴퓨터는 켜 둬야 함)</td><td>휴대폰 앱·웹·맥 데스크톱 앱</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">💡 ①은 <b>"천천히, 하나씩"</b>, ②는 <b>"빠르게, 한 번에 많이"</b>, ③은 <b>"알아서 먼저 움직이는 비서"</b>입니다. 처음이라면 ①의 속도로 시작하고, 익숙해지면 ②의 예약·스킬을 붙이는 순서가 무난합니다.</div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2><span class="n">3</span>꼭 볼 장면 5개</h2>
+    <div class="scenes">
+      <a class="scene" style="--c:var(--v1)" target="_blank" href="https://www.youtube.com/watch?v=Qv3J47JUNOc&t=68s">
+        <div class="play">▶</div><div><div class="ts">영상 ① · 1:08</div><div class="d">채팅과 에이전트의 차이, 에이전트에 필요한 다섯 칸 (두뇌·맥락·맡은 일·규칙·도구)</div></div><div class="go">여기부터 재생 ↗</div></a>
+      <a class="scene" style="--c:var(--v2)" target="_blank" href="https://www.youtube.com/watch?v=mP0WxAmvoc0&t=116s">
+        <div class="play">▶</div><div><div class="ts">영상 ② · 1:56</div><div class="d">CLAUDE.md를 프롬프트 한 줄로 만들기 — "모르는 건 물어봐"</div></div><div class="go">여기부터 재생 ↗</div></a>
+      <a class="scene" style="--c:var(--v1)" target="_blank" href="https://www.youtube.com/watch?v=Qv3J47JUNOc&t=624s">
+        <div class="play">▶</div><div><div class="ts">영상 ① · 10:24</div><div class="d">기억 파일 만들기 — "앞으로도 적용될 피드백만 적어 줘" 한 문장의 차이</div></div><div class="go">여기부터 재생 ↗</div></a>
+      <a class="scene" style="--c:var(--v2)" target="_blank" href="https://www.youtube.com/watch?v=mP0WxAmvoc0&t=252s">
+        <div class="play">▶</div><div><div class="ts">영상 ② · 4:12</div><div class="d">잘 풀린 날의 방식을 스킬로 굳히기</div></div><div class="go">여기부터 재생 ↗</div></a>
+      <a class="scene" style="--c:var(--v3)" target="_blank" href="https://www.youtube.com/watch?v=u2MlFebvJFA&t=249s">
+        <div class="play">▶</div><div><div class="ts">영상 ③ · 4:09</div><div class="d">규칙은 보수적으로 잡기, 그리고 사용량은 어떻게 닳는가</div></div><div class="go">여기부터 재생 ↗</div></a>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <div class="today">
+      <div class="k">TODAY · 오늘 바로 해 볼 것 1가지</div>
+      <h3>「AI Study」 폴더에 CLAUDE.md 만들기</h3>
+      <p>지금 「AI Study」 폴더에는 CLAUDE.md가 없습니다. 그래서 새 작업을 열 때마다 클로드는 이곳이 수업 과제 폴더라는 것, 주차별로 정리한다는 것, 커밋 메시지를 어떻게 쓰는지 모르는 채로 시작합니다.</p>
+      <p>클로드 코드에서 폴더를 「AI Study」로 맞추고 아래 문장을 그대로 입력하세요.</p>
+      <pre id="prompt"><button class="copy" onclick="copyPrompt(this)">복사</button>이 폴더의 파일을 살펴보고 CLAUDE.md를 만들어 줘.
+나는 AI 수업을 듣는 학생이고, 주차별 과제를 이 폴더에 정리해.
+모르는 건 지어내지 말고 먼저 질문해 줘.</pre>
+      <p>다 만들어지면 메모장으로 열어 보고, 틀린 곳은 말로 고쳐 달라고 하면 됩니다. (<a target="_blank" href="https://www.youtube.com/watch?v=mP0WxAmvoc0&t=116s">영상 ② 1:56 장면</a> 그대로)</p>
+    </div>
+  </section>
+
+  <footer>자료: 유튜브 한국어 자동 자막 (yt-dlp) · 원문 노트 note.md · 자막 전문은 싣지 않았습니다.</footer>
+</div>
+<script>
+function copyPrompt(btn){
+  const text=document.getElementById('prompt').innerText.replace(btn.innerText,'').trim();
+  navigator.clipboard.writeText(text).then(()=>{btn.innerText='복사됨 ✓';setTimeout(()=>btn.innerText='복사',1500)});
+}
+</script>
+</body>
+</html>
