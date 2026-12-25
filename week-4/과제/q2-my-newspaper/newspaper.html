@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영등포 자영업자 일보 — 2026년 12월 25일</title>
+<style>
+  :root { --ink:#1b1a17; --paper:#f3ecdc; --rule:#2b2925; --muted:#5d574c; --red:#9e1b14; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#7d776c; font-family:"Batang","바탕","Nanum Myeongjo","AppleMyungjo",serif; color:var(--ink); }
+  .sheet {
+    max-width:1100px; margin:28px auto; padding:26px 34px 30px; background:var(--paper);
+    background-image: radial-gradient(rgba(0,0,0,.035) 1px, transparent 1px);
+    background-size:3px 3px;
+    box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 0 120px rgba(120,90,40,.18);
+  }
+  a { color:inherit; text-decoration:none; }
+  a:hover { text-decoration:underline; text-decoration-color:var(--red); }
+  .sans { font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+
+  /* masthead */
+  .topline { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:6px; }
+  .masthead { text-align:center; padding:10px 0 6px; border-bottom:4px double var(--rule); }
+  .masthead h1 { margin:0; font-size:66px; letter-spacing:6px; font-weight:900; line-height:1.05; }
+  .masthead h1 .hanja { font-size:24px; vertical-align:middle; letter-spacing:2px; color:var(--red); border:2px solid var(--red); padding:2px 6px; margin:0 14px; }
+  .dateline { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:6px 10px; border-bottom:2px solid var(--rule); background:#3a3a3a; color:#f3ecdc; }
+  .dateline b { font-size:14px; }
+
+  /* info strip: weather + stocks */
+  .strip { display:grid; grid-template-columns: 1.05fr 1.6fr; gap:0; border-bottom:2px solid var(--rule); }
+  .strip > section { padding:10px 14px; }
+  .strip > section + section { border-left:1px solid var(--rule); }
+  .label { display:inline-block; background:var(--ink); color:var(--paper); font-size:12px; padding:2px 8px; letter-spacing:2px; margin-bottom:6px; }
+  .wx { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .wx div { border:1px solid var(--rule); padding:6px 8px; }
+  .wx .day { font-weight:700; font-size:14px; }
+  .wx .temp { font-size:26px; font-weight:900; }
+  .wx .temp small { font-size:13px; font-weight:400; }
+  .wx .desc { font-size:12.5px; color:var(--muted); line-height:1.45; }
+  table.quotes { width:100%; border-collapse:collapse; font-size:14px; }
+  .quotes th { font-size:12px; color:var(--muted); font-weight:400; text-align:right; border-bottom:1px solid var(--rule); padding:2px 4px; }
+  .quotes th:first-child, .quotes td:first-child { text-align:left; }
+  .quotes td { text-align:right; padding:5px 4px; border-bottom:1px dotted #9a9283; }
+  .quotes td:first-child a { font-weight:700; }
+  .up { color:var(--red); } .down { color:#1a4f9c; }
+  .note { font-size:11.5px; color:var(--muted); margin-top:5px; }
+
+  /* main body */
+  .front { display:grid; grid-template-columns: 2.15fr 1fr; gap:0; margin-top:12px; }
+  .lead { padding-right:20px; border-right:1px solid var(--rule); }
+  .kicker { color:var(--red); font-weight:700; font-size:14px; letter-spacing:1px; }
+  .lead h2 { font-size:44px; line-height:1.15; margin:4px 0 8px; font-weight:900; letter-spacing:-1px; }
+  .lead h3 { font-size:19px; font-weight:400; margin:0 0 12px; padding-bottom:10px; border-bottom:1px solid var(--rule); color:#333; }
+  .byline { font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .cols { column-count:2; column-gap:22px; column-rule:1px solid #b9b1a1; font-size:15.5px; line-height:1.72; text-align:justify; }
+  .cols p { margin:0 0 10px; text-indent:1em; }
+  .cols p.first::first-letter { float:left; font-size:56px; line-height:.9; padding:4px 6px 0 0; font-weight:900; }
+  .readmore { display:inline-block; margin-top:4px; font-size:13px; font-weight:700; border:1px solid var(--rule); padding:3px 10px; }
+
+  .side { padding-left:20px; }
+  .side article { padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--rule); }
+  .side h4 { font-size:22px; line-height:1.28; margin:4px 0 6px; font-weight:900; }
+  .side p { font-size:14.5px; line-height:1.65; margin:0 0 6px; text-align:justify; }
+  .stat { font-size:30px; font-weight:900; color:var(--red); line-height:1; }
+
+  .cartoon { margin-top:16px; border-top:3px solid var(--rule); padding-top:10px; display:grid; grid-template-columns: 1fr 260px; gap:18px; align-items:start; }
+  .cartoon figure { margin:0; border:2px solid var(--rule); padding:6px; background:#fff; }
+  .cartoon img { display:block; width:100%; filter:sepia(.18) contrast(1.03); }
+  .cartoon figcaption { font-size:12px; color:var(--muted); padding-top:5px; text-align:right; }
+  .cartoon .desk h5 { margin:0 0 6px; font-size:20px; }
+  .cartoon .desk p { font-size:14px; line-height:1.7; margin:0 0 10px; }
+  .ad { border:3px double var(--rule); padding:10px; text-align:center; margin-top:10px; }
+  .ad b { font-size:20px; display:block; }
+
+  .fortune { margin-top:16px; border-top:4px double var(--rule); padding-top:10px; display:flex; align-items:center; gap:14px; font-size:17px; }
+  .fortune .label { margin:0; flex:none; }
+  .colophon { margin-top:12px; font-size:11px; color:var(--muted); text-align:center; border-top:1px solid var(--rule); padding-top:6px; }
+
+  @media (max-width:860px) {
+    .sheet { padding:16px; margin:0; }
+    .masthead h1 { font-size:40px; letter-spacing:2px; } .masthead h1 .hanja { display:none; }
+    .strip, .front, .cartoon { grid-template-columns:1fr; }
+    .strip > section + section { border-left:0; border-top:1px solid var(--rule); }
+    .lead { padding-right:0; border-right:0; } .side { padding-left:0; margin-top:14px; }
+    .cols { column-count:1; } .lead h2 { font-size:32px; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <div class="topline sans"><span>제 1호 · 오늘도 문 엽니다</span><span>사장님을 위한 아침(이자 오후) 신문</span><span>1부 1만원</span></div>
+
+  <header class="masthead">
+    <h1><span class="hanja">永登浦</span>영등포 자영업자 일보<span class="hanja">自營業</span></h1>
+  </header>
+  <div class="dateline sans">
+    <b>2026년 12월 25일 금요일 · 성탄절</b>
+    <span>취재: 네이버 직접 조회 · 15:46 KST 마감</span>
+    <span>제1면 종합</span>
+  </div>
+
+  <div class="strip sans">
+    <section aria-label="날씨">
+      <span class="label">날씨 · 영등포구</span>
+      <div class="wx">
+        <div>
+          <div class="day">오늘 12.25.(금)</div>
+          <div class="temp">0° / 2° <small>현재 0.4°</small></div>
+          <div class="desc">오전 구름많음 → 오후 맑음 · 강수 20%/0%<br>체감 -3.4° · 어제보다 6.1° 낮음</div>
+        </div>
+        <div>
+          <div class="day">내일 12.26.(토)</div>
+          <div class="temp down">-13° / -7°</div>
+          <div class="desc">종일 맑음 · 강수 0%<br><b>한파! 수도 계량기·간판 동파 주의</b></div>
+        </div>
+      </div>
+      <div class="note">미세먼지·초미세먼지 보통 · 일몰 17:19 · 기상청(네이버 날씨) 당산동3가 기준 ·
+        <a href="https://search.naver.com/search.naver?query=%EC%98%81%EB%93%B1%ED%8F%AC%EA%B5%AC%20%EB%82%A0%EC%94%A8" target="_blank" rel="noopener">네이버에서 보기 ↗</a></div>
+    </section>
+
+    <section aria-label="시세">
+      <span class="label">시세</span>
+      <table class="quotes">
+        <thead><tr><th>종목</th><th>종가</th><th>전일 대비</th><th>시간외</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://finance.naver.com/item/main.naver?code=005930" target="_blank" rel="noopener">삼성전자 ↗</a></td><td>183,700원</td><td class="up">▲2,900 (+1.60%)</td><td>183,900원</td></tr>
+          <tr><td><a href="https://finance.naver.com/item/main.naver?code=000660" target="_blank" rel="noopener">SK하이닉스 ↗</a></td><td>1,178,000원</td><td class="up">▲1,000 (+0.08%)</td><td>1,175,000원</td></tr>
+          <tr><td><a href="https://m.stock.naver.com/worldstock/stock/TSLA.O/total" target="_blank" rel="noopener">테슬라 ↗</a></td><td>$393.52</td><td class="down">▼0.50 (-0.13%)</td><td>$392.14</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>조회 시각 2026-12-25 15:46 KST.</b> 성탄절 휴장으로 12월 24일 종가 기준 (테슬라는 미국 현지 24일 16:00 장마감). 종목명을 누르면 네이버 증권으로 이동.</div>
+    </section>
+  </div>
+
+  <div class="front">
+    <article class="lead">
+      <div class="kicker sans">■ 머리기사 · 해외 부동산</div>
+      <h2><a href="https://n.news.naver.com/mnews/article/374/0000551378?sid=101" target="_blank" rel="noopener">식당 건물에 유리 올렸더니 1,819억… 맨해튼 단독주택 역대 최고가</a></h2>
+      <h3>레스토랑·차고였던 건물, 인테리어도 안 끝났는데 팔려 — "마무리 공사비만 수천만 달러 더"</h3>
+      <div class="byline sans">SBS Biz 보도 종합 · 2026.12.25. 오후 3:34 · 네이버 뉴스</div>
+      <div class="cols">
+        <p class="first">미국 뉴욕 맨해튼 웨스트빌리지의 대저택이 1억3,625만 달러, 우리 돈 약 1,819억 원에 팔렸다. 월스트리트저널(WSJ)은 현지시간 24일 이 거래가 맨해튼 단독주택 사상 최고가라고 전했다. 종전 기록은 2018년 어퍼이스트사이드 타운하우스의 9,000만 달러였다.</p>
+        <p>눈길을 끄는 건 이 집의 '전직'이다. 매도자 측은 2018년, 레스토랑이 들어서 있고 차고로도 쓰이던 상업용 건물을 8,900만 달러에 사들였다. 이후 대형 단독주택으로 고치고, 꼭대기에 철골과 유리로 된 건물을 한 층 얹었다.</p>
+        <p>그런데 내부 마감 공사는 끝나지 않은 채로 팔렸다. 사정을 아는 관계자들은 공사를 마무리하려면 수천만 달러를 더 들여야 한다고 말했다. 매수자가 누구인지는 공개되지 않았다.</p>
+        <p>올해 초 주 거주지가 아닌 고가 주택에 세금을 더 매기는 제도가 도입되면서 고급 주택 시장이 얼어붙을 것이란 걱정이 나왔지만, 초고가 거래는 오히려 이어지고 있다는 게 WSJ의 진단이다.</p>
+        <p><b>본지 한마디</b> — 영등포 사장님들, 가게 2층에 유리 하나 올린다고 1,800억이 되지는 않습니다. 다만 "원래 식당이던 자리"라는 이력이 이렇게 비싸게 팔릴 수도 있다는 건, 오늘 장사하는 우리에게 작은 위로입니다.</p>
+        <a class="readmore sans" href="https://n.news.naver.com/mnews/article/374/0000551378?sid=101" target="_blank" rel="noopener">네이버 뉴스에서 원문 보기 ↗</a>
+      </div>
+    </article>
+
+    <aside class="side">
+      <article>
+        <div class="kicker sans">■ 전세 · 세종</div>
+        <h4><a href="https://n.news.naver.com/mnews/article/448/0000659718?sid=101" target="_blank" rel="noopener">"1만 7천 명 내려오는데"… 세종 전셋값 상승률 1위</a></h4>
+        <div class="stat">+0.23%</div>
+        <p>12월 셋째 주 세종 아파트 전셋값이 16개 시도 중 가장 많이 올랐다(전국 평균 0.05%). 19주 연속 상승, 올해 누적 6.69%. 내년 공공기관 직원 약 1만 7천 명이 옮겨 오는데 전세 매물은 735건뿐이다.</p>
+        <a class="readmore sans" href="https://n.news.naver.com/mnews/article/448/0000659718?sid=101" target="_blank" rel="noopener">TV조선 · 네이버 뉴스 ↗</a>
+      </article>
+      <article>
+        <div class="kicker sans">■ 자산 · 30대</div>
+        <h4><a href="https://n.news.naver.com/mnews/article/123/0002396939?sid=101" target="_blank" rel="noopener">30대 가구 절반 이상 "집 없어요"… 4년 새 자산 격차 확대</a></h4>
+        <div class="stat">56.7% → 44.5%</div>
+        <p>30대 가구의 부동산 보유율이 2020년부터 2024년 사이 12.2%포인트 떨어졌다. 다른 연령대(71.3%→70.5%)보다 하락 폭이 15배 넘게 크다. 1인 가구 급증에 더딘 소득, 높은 집값과 금리가 겹쳤다는 분석이다.</p>
+        <a class="readmore sans" href="https://n.news.naver.com/mnews/article/123/0002396939?sid=101" target="_blank" rel="noopener">조세일보 · 네이버 뉴스 ↗</a>
+      </article>
+    </aside>
+  </div>
+
+  <section class="cartoon">
+    <figure>
+      <img src="만평.png" alt="만평: 영등포분식 사장님이 떡볶이 냄비를 들고 1,819억 가격표가 붙은 유리 저택을 올려다보며 '우리 가게도 원래 식당인데… 위에 유리만 올리면 1,800억 되나?'라고 말한다">
+      <figcaption class="sans">오늘의 만평 — 「유리 한 층의 값」 · 그림: ChatGPT 이미지 생성</figcaption>
+    </figure>
+    <div class="desk">
+      <h5>만평 해설</h5>
+      <p>맨해튼에서는 식당·차고였던 건물이 유리 한 층을 얹고 1,819억 원이 됐다. 영등포분식 사장님도 냄비를 든 채 계산기를 두드려 본다. 답은 언제나 같다. "일단 오늘 떡볶이부터 팔자."</p>
+      <div class="ad sans">
+        <b>내일 -13°</b>
+        한파 대비 오늘 퇴근 전<br>수도꼭지 살짝 열어 두기!
+      </div>
+    </div>
+  </section>
+
+  <footer class="fortune">
+    <span class="label sans">오늘의 운세</span>
+    <span>손님은 내일 한파처럼 갑자기 몰려온다 — 어묵 국물을 넉넉히 끓여 두라. <small>(재미로 지은 운세)</small></span>
+  </footer>
+  <div class="colophon sans">영등포 자영업자 일보 · 모든 시세·날씨·뉴스는 2026-12-25 15:46 KST 네이버 조회 결과(취재노트.md 참고) · 만평은 ChatGPT로 그린 그림이며 실존 인물과 무관합니다</div>
+</main>
+</body>
+</html>

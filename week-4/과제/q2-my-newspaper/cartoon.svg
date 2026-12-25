@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#222" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="hatch2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#222" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse">
+      <rect width="24" height="12" fill="#f4efe4"/>
+      <path d="M0 0H24M0 6H24M6 0V6M18 6V12" stroke="#333" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="#f4efe4"/>
+  <!-- sky lines -->
+  <g stroke="#bbb" stroke-width="1"><path d="M40 60h120M60 75h80M560 40h150M600 55h90"/></g>
+
+  <!-- MANSION: old brick restaurant base -->
+  <g stroke="#111" stroke-width="3" fill="none">
+    <rect x="330" y="300" width="380" height="250" fill="url(#brick)"/>
+    <!-- old restaurant awning -->
+    <path d="M330 300 L345 270 L695 270 L710 300 Z" fill="#fff"/>
+    <path d="M370 270 L362 300 M420 270 L416 300 M470 270 L470 300 M520 270 L524 300 M570 270 L578 300 M620 270 L632 300 M670 270 L686 300" stroke-width="2"/>
+    <!-- garage door -->
+    <rect x="370" y="420" width="130" height="130" fill="#fff"/>
+    <path d="M370 445h130M370 470h130M370 495h130M370 520h130" stroke-width="2"/>
+    <!-- arched windows -->
+    <path d="M540 360 v-30 a22 22 0 0 1 44 0 v30 Z" fill="url(#hatch2)"/>
+    <path d="M610 360 v-30 a22 22 0 0 1 44 0 v30 Z" fill="url(#hatch2)"/>
+    <rect x="545" y="430" width="110" height="120" fill="url(#hatch)"/>
+  </g>
+  <!-- glass cube on top -->
+  <g stroke="#111" stroke-width="3">
+    <rect x="360" y="110" width="320" height="160" fill="#fff"/>
+    <path d="M440 110v160M520 110v160M600 110v160M360 190h320" stroke-width="2.5" fill="none"/>
+    <!-- glass shine -->
+    <path d="M375 125 l30 50 M390 125 l18 30 M535 125 l30 50 M455 200 l25 45 M615 200 l25 45" stroke="#888" stroke-width="2"/>
+    <!-- unfinished: empty interior, a lone lightbulb -->
+    <line x1="480" y1="110" x2="480" y2="140" stroke-width="1.5"/>
+    <circle cx="480" cy="146" r="6" fill="#fff"/>
+  </g>
+  <!-- scaffolding -->
+  <g stroke="#111" stroke-width="2" fill="none">
+    <path d="M700 100 V550 M740 100 V550 M700 140h40M700 200h40M700 260h40M700 320h40M700 380h40M700 440h40M700 500h40"/>
+    <path d="M700 140 L740 200 M740 200 L700 260 M700 260 L740 320 M740 320 L700 380 M700 380 L740 440"/>
+  </g>
+  <!-- crane -->
+  <g stroke="#111" stroke-width="3" fill="none">
+    <path d="M300 550 V40 M300 40 H690 M300 70 L330 40 M300 70 H690"/>
+    <path d="M330 40 L360 70 L390 40 L420 70 L450 40 L480 70 L510 40 L540 70 L570 40 L600 70 L630 40 L660 70 L690 40"/>
+    <line x1="640" y1="70" x2="640" y2="95" stroke-width="2"/>
+  </g>
+  <!-- giant price tag hanging from crane -->
+  <g transform="rotate(-8 600 115)">
+    <line x1="640" y1="95" x2="600" y2="108" stroke="#111" stroke-width="2"/>
+    <path d="M500 100 L600 100 L625 125 L600 150 L500 150 Z" fill="#fff" stroke="#111" stroke-width="3"/>
+    <circle cx="603" cy="125" r="5" fill="#f4efe4" stroke="#111" stroke-width="2"/>
+    <text x="550" y="134" text-anchor="middle" font-size="22" font-weight="900" fill="#111">1,819억</text>
+  </g>
+  <!-- "공사중" sign -->
+  <g>
+    <rect x="578" y="225" width="100" height="30" fill="#fff" stroke="#111" stroke-width="2.5"/>
+    <text x="628" y="246" text-anchor="middle" font-size="15" font-weight="700">내부 미완성</text>
+  </g>
+
+  <!-- ground -->
+  <line x1="0" y1="550" x2="800" y2="550" stroke="#111" stroke-width="3"/>
+  <rect x="0" y="550" width="800" height="50" fill="url(#hatch2)" opacity="0.35"/>
+
+  <!-- tiny stall (분식) -->
+  <g stroke="#111" stroke-width="2.5">
+    <rect x="90" y="470" width="110" height="80" fill="#fff"/>
+    <path d="M80 470 L100 440 L190 440 L210 470 Z" fill="url(#hatch)"/>
+    <rect x="100" y="446" width="90" height="20" fill="#fff"/>
+    <text x="145" y="461" text-anchor="middle" font-size="14" font-weight="900" stroke="none" fill="#111">영등포분식</text>
+    <path d="M105 500h80" stroke-width="2"/>
+    <path d="M115 490 q5 -10 10 0 q5 -10 10 0" fill="none" stroke-width="1.5"/>
+  </g>
+
+  <!-- owner, seen from behind, looking up -->
+  <g stroke="#111" stroke-width="3">
+    <!-- legs -->
+    <path d="M232 520 L228 550 M252 520 L256 550" fill="none" stroke-width="5"/>
+    <!-- body / apron -->
+    <ellipse cx="242" cy="492" rx="26" ry="32" fill="#fff"/>
+    <path d="M225 478 h34" stroke-width="2"/>
+    <path d="M232 478 L230 512 L254 512 L252 478" fill="url(#hatch2)" stroke-width="2"/>
+    <!-- apron strings bow -->
+    <path d="M236 470 q6 6 12 0 M242 470 l-6 10 M242 470 l6 10" fill="none" stroke-width="2"/>
+    <!-- head tilted up (back of head) -->
+    <circle cx="244" cy="446" r="19" fill="#fff"/>
+    <path d="M226 446 q18 -14 36 0" fill="url(#hatch)" stroke-width="2"/>
+    <!-- headband with knot -->
+    <path d="M226 440 q18 -8 37 0" fill="none" stroke-width="4"/>
+    <path d="M226 441 l-12 -6 M226 441 l-10 6" stroke-width="3"/>
+    <!-- right arm raised holding pot of tteokbokki -->
+    <path d="M266 480 L290 450" fill="none" stroke-width="6"/>
+    <path d="M276 432 h40 v18 q-20 10 -40 0 Z" fill="#fff"/>
+    <path d="M272 432 h48" stroke-width="3"/>
+    <path d="M286 425 q4 -10 0 -18 M298 425 q4 -10 0 -18 M310 425 q4 -10 0 -18" fill="none" stroke-width="1.5"/>
+    <!-- left arm -->
+    <path d="M218 482 L206 506" fill="none" stroke-width="6"/>
+    <!-- sweat drop -->
+    <path d="M222 425 q-6 10 0 14 q6 -4 0 -14 Z" fill="#fff" stroke-width="1.5"/>
+  </g>
+
+  <!-- speech bubble -->
+  <g>
+    <path d="M28 300 Q28 255 75 255 L255 255 Q300 255 300 300 L300 330 Q300 372 255 372 L210 372 L230 415 L178 372 L75 372 Q28 372 28 330 Z" fill="#fff" stroke="#111" stroke-width="3"/>
+    <text x="164" y="298" text-anchor="middle" font-size="19" font-weight="700" fill="#111">우리 가게도 원래 식당인데…</text>
+    <text x="164" y="326" text-anchor="middle" font-size="19" font-weight="700" fill="#111">위에 유리만 올리면</text>
+    <text x="164" y="354" text-anchor="middle" font-size="22" font-weight="900" fill="#111">1,800억 되나?</text>
+  </g>
+
+  <!-- signature -->
+  <text x="780" y="590" text-anchor="end" font-size="13" font-style="italic" fill="#333">영자일보 만평</text>
+</svg>
