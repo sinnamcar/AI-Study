@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>전기차 인기순위 TOP5 카드뉴스</title>
+<style>
+  @font-face { font-family: "NotoKR"; src: url("file:///C:/Windows/Fonts/NotoSansKR-VF.ttf"); font-weight: 100 900; }
+  @font-face { font-family: "NotoSerifKR"; src: url("file:///C:/Windows/Fonts/NotoSerifKR-VF.ttf"); font-weight: 200 900; }
+
+  :root {
+    --cream: #F7EFDF;
+    --cream-deep: #EFE2C9;
+    --ink: #3A2A1F;
+    --ink-soft: #7A6553;
+    --accent: #C4673D;
+    --line: #DCCBAE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #ccc; font-family: "NotoKR", sans-serif; color: var(--ink); }
+
+  .card {
+    width: 1080px; height: 1350px; position: relative; overflow: hidden;
+    background: var(--cream);
+    margin: 0 auto 40px;
+    padding: 110px 96px 96px;
+    display: flex; flex-direction: column;
+  }
+  /* 공통: 위쪽 머리말, 아래쪽 페이지 표시 */
+  .kicker { font-size: 30px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
+  .foot {
+    position: absolute; left: 96px; right: 96px; bottom: 72px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 26px; font-weight: 500; color: var(--ink-soft);
+    border-top: 2px solid var(--line); padding-top: 26px;
+  }
+  .foot b { color: var(--ink); font-weight: 700; }
+
+  /* 1장 표지 */
+  .cover { padding: 0; justify-content: flex-end; }
+  .cover .bg { position: absolute; inset: 0; background: var(--cream-deep) center/cover no-repeat; }
+  .cover .fade {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(247,239,223,0) 30%, rgba(247,239,223,0.85) 58%, var(--cream) 72%);
+  }
+  .cover .text { position: relative; padding: 0 96px 200px; }
+  .cover .kicker { margin-bottom: 30px; }
+  .cover h1 {
+    font-family: "NotoSerifKR", serif; font-weight: 800;
+    font-size: 104px; line-height: 1.18; letter-spacing: -0.03em;
+  }
+  .cover h1 em { font-style: normal; color: var(--accent); }
+  .cover .sub { margin-top: 36px; font-size: 40px; font-weight: 500; color: var(--ink-soft); }
+
+  /* 2~4장 순위 카드 */
+  .rank-block { margin-top: 70px; }
+  .rank-block + .rank-block { margin-top: 64px; padding-top: 64px; border-top: 2px dashed var(--line); }
+  .rank-head { display: flex; align-items: baseline; gap: 28px; }
+  .rank-no {
+    font-family: "NotoSerifKR", serif; font-weight: 900; color: var(--accent);
+    font-size: 150px; line-height: 0.9; letter-spacing: -0.04em;
+  }
+  .rank-no small { font-size: 60px; margin-left: 4px; }
+  .model { font-size: 68px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .model span { display: block; font-size: 30px; font-weight: 600; color: var(--ink-soft); letter-spacing: 0; margin-bottom: 8px; }
+  .big-num {
+    display: inline-block; margin-top: 40px;
+    background: var(--cream-deep); border-radius: 999px; padding: 14px 34px;
+    font-size: 36px; font-weight: 700;
+  }
+  .big-num b { color: var(--accent); font-size: 44px; }
+  .desc { margin-top: 34px; font-size: 42px; line-height: 1.6; font-weight: 500; letter-spacing: -0.02em; }
+
+  /* 2장은 한 차종이라 더 크게 */
+  .solo .rank-block { margin-top: 40px; }
+  .solo .rank-no { font-size: 260px; }
+  .solo .rank-no small { font-size: 90px; }
+  .solo .model { font-size: 150px; margin-top: 30px; color: #D0342C; }
+  .solo .model span { font-size: 40px; color: var(--ink-soft); }
+  .solo .big-num { font-size: 44px; padding: 16px 40px; margin-top: 36px; }
+  .solo .big-num b { font-size: 56px; }
+  .solo .desc { font-size: 52px; line-height: 1.5; margin-top: 40px; }
+
+  /* 5장 마무리 */
+  .outro { justify-content: center; }
+  .outro .kicker { margin-bottom: 40px; }
+  .outro .summary {
+    font-family: "NotoSerifKR", serif; font-weight: 800;
+    font-size: 88px; line-height: 1.3; letter-spacing: -0.03em;
+  }
+  .outro .summary em { font-style: normal; color: var(--accent); }
+  .outro .mini { margin-top: 60px; font-size: 34px; line-height: 1.9; color: var(--ink-soft); font-weight: 500; }
+  .outro .mini b { color: var(--ink); }
+  .save {
+    margin-top: 80px; align-self: flex-start;
+    background: var(--accent); color: var(--cream);
+    font-size: 46px; font-weight: 800; padding: 28px 56px; border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 1장 -->
+<section class="card cover" id="c1">
+  <div class="bg" style="background-image:url('assets/cover-bg.png')"></div>
+  <div class="fade"></div>
+  <div class="text">
+    <p class="kicker">2026 전기차 결산</p>
+    <h1>올해 한국인이<br>가장 많이 산<br>전기차 <em>TOP5</em></h1>
+    <p class="sub">1위는 '국민차' 쏘렌토까지 제쳤다</p>
+  </div>
+  <div class="foot"><span>국내 신규 등록 대수 기준</span><b>1 / 5</b></div>
+</section>
+
+<!-- 2장 -->
+<section class="card solo" id="c2">
+  <p class="kicker">전기차 인기순위</p>
+  <div class="rank-block">
+    <div class="rank-head">
+      <div class="rank-no">1<small>위</small></div>
+    </div>
+    <div class="model"><span>테슬라</span>모델Y</div>
+    <div class="big-num">1~11월 <b>9만497대</b></div>
+    <p class="desc">올해 11월까지 9만497대가 팔려<br>국산·수입 통틀어 승용차 판매 1위예요.<br>전기차가 연간 베스트셀링카에 오르는 건<br>처음 있는 일입니다.</p>
+  </div>
+  <div class="foot"><span>전기차 인기순위 TOP5</span><b>2 / 5</b></div>
+</section>
+
+<!-- 3장 -->
+<section class="card" id="c3">
+  <p class="kicker">전기차 인기순위</p>
+  <div class="rank-block">
+    <div class="rank-head">
+      <div class="rank-no">2<small>위</small></div>
+      <div class="model"><span>기아</span>EV3</div>
+    </div>
+    <p class="desc">소형 SUV EV3는 10월까지 <b>2만9045대</b>로<br>국산 전기차 1위를 지켰어요.</p>
+  </div>
+  <div class="rank-block">
+    <div class="rank-head">
+      <div class="rank-no">3<small>위</small></div>
+      <div class="model"><span>기아</span>EV5</div>
+    </div>
+    <p class="desc">가족용 EV5도 <b>2만7616대</b>로<br>바짝 뒤쫓고 있습니다.</p>
+  </div>
+  <div class="foot"><span>전기차 인기순위 TOP5</span><b>3 / 5</b></div>
+</section>
+
+<!-- 4장 -->
+<section class="card" id="c4">
+  <p class="kicker">전기차 인기순위</p>
+  <div class="rank-block">
+    <div class="rank-head">
+      <div class="rank-no">4<small>위</small></div>
+      <div class="model"><span>기아</span>PV5</div>
+    </div>
+    <p class="desc">네모난 전기 밴 PV5는 10월까지<br>국내에서 <b>2만3792대</b>가 팔렸어요.</p>
+  </div>
+  <div class="rank-block">
+    <div class="rank-head">
+      <div class="rank-no">5<small>위</small></div>
+      <div class="model"><span>테슬라</span>모델3</div>
+    </div>
+    <p class="desc">세단 모델3는 <b>1만5459대</b>로<br>BMW 5시리즈를 바짝 추격 중이에요.</p>
+  </div>
+  <div class="foot"><span>전기차 인기순위 TOP5</span><b>4 / 5</b></div>
+</section>
+
+<!-- 5장 -->
+<section class="card outro" id="c5">
+  <p class="kicker">한 줄 정리</p>
+  <p class="summary">올해 전기차는<br><em>모델Y 독주,</em><br>기아 추격</p>
+  <p class="mini"><b>1</b> 모델Y · <b>2</b> EV3 · <b>3</b> EV5 · <b>4</b> PV5 · <b>5</b> 모델3</p>
+  <p class="save">저장해 두세요!</p>
+  <div class="foot"><span>다음 차 고를 때 꺼내 보세요</span><b>5 / 5</b></div>
+</section>
+
+</body>
+</html>
