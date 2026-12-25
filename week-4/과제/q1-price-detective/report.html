@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가격 탐정 보고서 — 쿠팡 vs 11번가</title>
+<style>
+  :root{
+    --paper:#f6f1e7; --ink:#1f1b16; --muted:#6b6257; --line:#d9cfbf;
+    --buy:#1f7a4d; --buy-bg:#e3f2e8; --wait:#a86a00; --wait-bg:#fbefd6;
+    --alt:#b3372b; --alt-bg:#f8e1dd; --card:#fffdf8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:48px 24px 80px}
+  header{border-bottom:3px double var(--ink);padding-bottom:20px;margin-bottom:28px}
+  .kicker{font-size:13px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+  h1{font-size:34px;margin:6px 0 8px;letter-spacing:-.02em}
+  .meta{color:var(--muted);font-size:14px}
+  .note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ink);
+    padding:14px 18px;margin:0 0 32px;font-size:14px}
+  h2{font-size:22px;margin:40px 0 14px}
+  table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:#efe7d8;font-weight:700;white-space:nowrap}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .best{font-weight:800}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+  .t-buy{color:var(--buy);background:var(--buy-bg)}
+  .t-wait{color:var(--wait);background:var(--wait-bg)}
+  .t-alt{color:var(--alt);background:var(--alt-bg)}
+  .scroll{overflow-x:auto}
+  .cards{display:grid;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);padding:22px 24px}
+  .card h3{margin:0 0 4px;font-size:20px}
+  .verdict{font-size:26px;font-weight:900;margin:10px 0 6px;letter-spacing:-.02em}
+  .v-buy{color:var(--buy)} .v-wait{color:var(--wait)} .v-alt{color:var(--alt)}
+  .card ul{margin:8px 0 0;padding-left:20px}
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .shots figure{margin:0}
+  .shots img{width:100%;border:1px solid var(--line);display:block}
+  .shots figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+  .pc{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;font-size:14px}
+  .pc h4{margin:0 0 4px;font-size:14px}
+  .pc ol{margin:0;padding-left:18px}
+  a{color:inherit}
+  footer{margin-top:40px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  @media (max-width:720px){.shots,.pc{grid-template-columns:1fr}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Price Detective Report</div>
+    <h1>🕵️ 가격 탐정 보고서: 쿠팡 vs 11번가</h1>
+    <div class="meta">조사일 2026년 12월 25일 · 물건 3개 · 자세한 기록은 <a href="탐정수첩.md">탐정수첩.md</a></div>
+  </header>
+
+  <div class="note">
+    원래 두 번째 쇼핑몰은 <b>네이버쇼핑</b>이었는데, 로봇 차단(보안 확인 퀴즈)과 접속 막힘 때문에 들어갈 수 없어서 <b>11번가</b>로 바꿨습니다.
+    가격은 로그인하지 않은 상태에서 보인 가격이고, 세 물건 모두 <b>배송비는 무료</b>였어요. 별점은 쿠팡의 별점별 인원으로 직접 계산했습니다.
+    11번가는 세 물건 모두 상품 리뷰가 0개였습니다.
+  </div>
+
+  <h2>📊 비교표</h2>
+  <div class="scroll">
+  <table>
+    <thead>
+      <tr><th>물건</th><th>쇼핑몰</th><th>상품</th><th>최종 가격<br>(배송비 포함)</th><th>도착 예정</th><th>별점</th><th>리뷰 수</th><th>판단</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="3"><b>에어팟 프로 2<br>USB-C</b></td>
+        <td>쿠팡</td><td><a href="https://www.coupang.com/vp/products/9677340915?itemId=28936707198">중고 세트</a></td>
+        <td class="num">268,800원</td><td>12/29(화)</td><td>4.1</td><td class="num">16</td>
+        <td rowspan="3"><span class="tag t-alt">다른 걸 사라</span></td>
+      </tr>
+      <tr>
+        <td>11번가</td><td><a href="https://www.11st.co.kr/products/8265598886">새 제품 (홈쇼핑관)</a></td>
+        <td class="num">442,120원</td><td>1/8(금)</td><td>—</td><td class="num">0</td>
+      </tr>
+      <tr>
+        <td>쿠팡</td><td><a href="https://www.coupang.com/vp/products/9024163013?itemId=26462308675">↳ 후속 에어팟 프로 3 (새 제품)</a></td>
+        <td class="num best">315,180원</td><td>12/26(토)</td><td>—</td><td class="num">25,746</td>
+      </tr>
+      <tr>
+        <td rowspan="3"><b>오즈모 포켓 3</b></td>
+        <td>쿠팡</td><td><a href="https://www.coupang.com/vp/products/7657889348?itemId=20393507123">기본 구성</a></td>
+        <td class="num best">460,100원</td><td>12/26(토)</td><td>4.9</td><td class="num">766</td>
+        <td rowspan="3"><span class="tag t-buy">지금 사라</span><br><small>쿠팡에서</small></td>
+      </tr>
+      <tr>
+        <td>쿠팡</td><td><a href="https://www.coupang.com/vp/products/7657895073?itemId=20393535299">크리에이터 콤보</a></td>
+        <td class="num">576,240원</td><td>12/26(토)</td><td>—</td><td class="num">1,538</td>
+      </tr>
+      <tr>
+        <td>11번가</td><td><a href="https://www.11st.co.kr/products/9232856938">크리에이터 콤보</a></td>
+        <td class="num">749,000원</td><td>12/29(화)</td><td>—</td><td class="num">0</td>
+      </tr>
+      <tr>
+        <td rowspan="2"><b>필립스 면도기<br>S3243/12</b></td>
+        <td>쿠팡</td><td><a href="https://www.coupang.com/vp/products/7935419308?itemId=21842146312">스톰블루</a></td>
+        <td class="num best">68,000원</td><td>12/26(토)</td><td>4.6</td><td class="num">5,471</td>
+        <td rowspan="2"><span class="tag t-buy">지금 사라</span><br><small>쿠팡에서</small></td>
+      </tr>
+      <tr>
+        <td>11번가</td><td><a href="https://www.11st.co.kr/products/9732911189">[본사] 쇼핑엔티</a></td>
+        <td class="num">68,000원</td><td>1/2(토)</td><td>—</td><td class="num">0</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>⚖️ 물건별 판단</h2>
+  <div class="cards">
+
+    <section class="card">
+      <h3>1. 에어팟 프로 2세대 USB-C</h3>
+      <div class="verdict v-alt">다른 걸 사라 → 에어팟 프로 3 (쿠팡 315,180원)</div>
+      <ul>
+        <li><b>새 제품은 더 비싸다:</b> 11번가 새 제품이 442,120원인데, 후속 모델인 에어팟 프로 3 새 제품이 쿠팡에서 <b>126,940원 더 싼</b> 315,180원이에요.</li>
+        <li><b>쿠팡엔 중고만 있다:</b> 268,800원으로 싸지만, 1~2점이 24%이고 "흠집이 있다", "충전이 안 된다"는 문의가 있어요. 중고 상태(등급)도 알려 주지 않아요.</li>
+        <li><b>리뷰가 부족하다:</b> 중고 16개는 거의 별점만, 11번가는 0개라 믿고 살 근거가 약해요. 프로 3는 리뷰가 25,746개이고 내일 도착해요.</li>
+      </ul>
+      <div class="pc">
+        <div><h4>👍 좋은 점 (쿠팡 중고 리뷰)</h4><ol><li>76%가 5점</li><li>디자인·착용감·음질 "아주 만족"</li><li>사용 시간 "아주 길어요"</li></ol></div>
+        <div><h4>👎 아쉬운 점</h4><ol><li>24%가 1~2점, 평가가 갈림</li><li>흠집·충전 불량 문의</li><li>중고 등급·정품등록 답변 없음</li></ol></div>
+      </div>
+      <div class="shots">
+        <figure><img src="screenshots/1-에어팟프로2-쿠팡.jpg" alt="쿠팡 에어팟 프로 2 중고 상품 화면"><figcaption>쿠팡 — 중고 268,800원</figcaption></figure>
+        <figure><img src="screenshots/1-에어팟프로2-11번가.jpg" alt="11번가 에어팟 프로 2 상품 화면"><figcaption>11번가 — 새 제품 442,120원</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>2. DJI 오즈모 포켓 3</h3>
+      <div class="verdict v-buy">지금 사라 — 쿠팡 기본 구성 460,100원</div>
+      <ul>
+        <li><b>크게 할인 중:</b> 정가 726,000원에서 36% 내린 값이에요. 같은 크리에이터 콤보도 쿠팡이 11번가보다 <b>172,760원 싸요</b>.</li>
+        <li><b>평가가 아주 좋다:</b> 766명 중 708명이 5점, 평균 4.9점이에요. 내일 도착합니다.</li>
+        <li><b>주의:</b> "며칠 만에 20만 원 가까이 값이 바뀌었다"는 리뷰가 있어요. 값이 다시 오를 수도 있으니 필요하면 지금이 좋은 때예요. 메모리 카드(128GB 이상, V30 이상)는 따로 사야 해요.</li>
+      </ul>
+      <div class="pc">
+        <div><h4>👍 좋은 점</h4><ol><li>걸으면서 찍어도 안 흔들림</li><li>주머니에 넣고 다닐 만큼 작음</li><li>어두운 곳 화질이 스마트폰보다 좋음</li></ol></div>
+        <div><h4>👎 아쉬운 점</h4><ol><li>SD카드 튕김·호환 문제</li><li>박스 구겨짐·완충재 없는 포장</li><li>가격 변동이 큼, 줌은 2배까지</li></ol></div>
+      </div>
+      <div class="shots">
+        <figure><img src="screenshots/2-오즈모포켓3-쿠팡.jpg" alt="쿠팡 오즈모 포켓 3 상품 화면"><figcaption>쿠팡 — 460,100원, 내일 도착</figcaption></figure>
+        <figure><img src="screenshots/2-오즈모포켓3-11번가.jpg" alt="11번가 오즈모 포켓 3 크리에이터 콤보 화면"><figcaption>11번가 — 크리에이터 콤보 749,000원</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>3. 필립스 3000 시리즈 S3243/12 (사진 속 면도기)</h3>
+      <div class="verdict v-buy">지금 사라 — 쿠팡 68,000원</div>
+      <ul>
+        <li><b>두 곳 값이 똑같다:</b> 쿠팡과 11번가 모두 68,000원이에요. 이 정도면 지금 시장 값이 이 선에 맞춰져 있다는 뜻이라, 더 기다려서 크게 내려갈 이유가 약해요.</li>
+        <li><b>쿠팡이 더 빠르고 믿을 근거가 많다:</b> 쿠팡은 내일 도착, 리뷰 5,471개에 4.6점. 11번가는 1/2 도착, 리뷰 0개예요.</li>
+        <li><b>주의:</b> 충전 어댑터는 없고 USB 선만 와요. 받자마자 포장 상태(봉인, 사용 흔적)를 확인하세요.</li>
+      </ul>
+      <div class="pc">
+        <div><h4>👍 좋은 점</h4><ol><li>물로 헹궈 씻기 쉬움</li><li>피부 자극이 적음</li><li>턱 굴곡을 잘 따라감</li></ol></div>
+        <div><h4>👎 아쉬운 점</h4><ol><li>긴 수염·목 부분은 여러 번 밀어야 함</li><li>충전 어댑터 없음</li><li>재포장 의심 리뷰</li></ol></div>
+      </div>
+      <div class="shots">
+        <figure><img src="screenshots/3-필립스면도기-쿠팡.jpg" alt="쿠팡 필립스 면도기 상품 화면"><figcaption>쿠팡 — 68,000원, 내일 도착</figcaption></figure>
+        <figure><img src="screenshots/3-필립스면도기-11번가.jpg" alt="11번가 필립스 면도기 상품 화면"><figcaption>11번가 — 68,000원, 1/2 도착</figcaption></figure>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    광고 같은 리뷰("도움이 돼요 눌러 주세요" 부탁, 스펙 나열 홍보 글)는 좋은 점·아쉬운 점에서 뺐습니다. 가격과 도착일은 조사한 시각 기준이며 바뀔 수 있습니다.
+    장바구니·로그인·결제는 하지 않았습니다.
+  </footer>
+</div>
+</body>
+</html>
