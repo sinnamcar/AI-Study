@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f8df5">
+  <title>경주 날씨 · 오늘 뭐 입지?</title>
+  <style>
+    :root {
+      --bg1: #6aa8ff; --bg2: #4f6df5;
+      --card: rgba(255, 255, 255, 0.92);
+      --ink: #1f2937; --muted: #6b7280;
+    }
+    body.rain { --bg1: #7b8aa3; --bg2: #3d4a66; }
+    body.snow { --bg1: #c9d8f0; --bg2: #7f93c4; }
+    body.cloudy, body.partly { --bg1: #9fb3cc; --bg2: #5d7395; }
+    body.night { --bg1: #2b3a67; --bg2: #121a33; }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(170deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      display: grid;
+      gap: 14px;
+    }
+
+    /* 맨 위: 동네·지금 날씨 */
+    .hero { color: #fff; text-align: center; padding-top: 8px; }
+    .place { font-size: 15px; opacity: .9; display: flex; justify-content: center; align-items: center; gap: 6px; }
+    .refresh {
+      border: 0; background: rgba(255,255,255,.22); color: #fff; font-size: 15px;
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    }
+    .refresh:active { transform: scale(.92); }
+    .character {
+      width: min(62vw, 230px); aspect-ratio: 1; margin: 10px auto 4px;
+      border-radius: 32px; overflow: hidden; background: rgba(255,255,255,.18);
+      display: grid; place-items: center; font-size: 96px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.18);
+    }
+    .character img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .temp { font-size: 76px; font-weight: 200; line-height: 1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+    .desc { font-size: 18px; font-weight: 600; }
+    .hilo { margin-top: 10px; display: flex; justify-content: center; gap: 10px; }
+    .chip {
+      background: rgba(255,255,255,.22); border-radius: 999px; padding: 6px 14px;
+      font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+
+    /* 카드 */
+    .card {
+      background: var(--card); border-radius: 22px; padding: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.12);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .outfit { font-size: 18px; font-weight: 700; line-height: 1.5; margin: 0; word-break: keep-all; }
+    .umbrella { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 15px; font-weight: 600; background: #eef2f7; }
+    .umbrella.need { background: #e0ecff; color: #1d4ed8; }
+    .basis { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+    .details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+    .details div { background: #f3f5f9; border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .details dt { font-size: 12px; color: var(--muted); }
+    .details dd { margin: 4px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .foot { text-align: center; color: rgba(255,255,255,.8); font-size: 12px; }
+    .error { text-align: center; }
+    .error button { margin-top: 10px; border: 0; background: #4f6df5; color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+    .loading .temp, .loading .desc { opacity: .5; }
+  </style>
+</head>
+<body class="loading">
+  <main>
+    <section class="hero" aria-live="polite">
+      <div class="place">
+        <span>📍 <strong id="city">경주</strong> <span id="time"></span></span>
+        <button class="refresh" id="refresh" aria-label="날씨 새로고침">↻</button>
+      </div>
+      <div class="character" id="character" aria-hidden="true">⏳</div>
+      <div class="temp" id="temp">--°</div>
+      <div class="desc" id="desc">날씨를 불러오는 중…</div>
+      <div class="hilo">
+        <span class="chip">🔺 최고 <span id="hi">--</span>°</span>
+        <span class="chip">🔻 최저 <span id="lo">--</span>°</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="오늘 뭐 입지">
+      <h2>👕 오늘 뭐 입지?</h2>
+      <p class="outfit" id="outfit">내 옷장을 살펴보는 중…</p>
+      <p class="umbrella" id="umbrella" hidden></p>
+      <p class="basis" id="basis"></p>
+    </section>
+
+    <section class="card" aria-label="상세 날씨">
+      <dl class="details">
+        <div><dt>체감</dt><dd id="feels">--</dd></div>
+        <div><dt>습도</dt><dd id="humidity">--</dd></div>
+        <div><dt>바람</dt><dd id="wind">--</dd></div>
+      </dl>
+    </section>
+
+    <p class="foot">날씨: OpenWeather · 10분마다 새로 받아와요</p>
+  </main>
+
+  <script>
+    // 이 화면에는 API 키가 없다. 날씨는 우리 서버(/api/today)에게만 물어본다.
+    const CHARACTER = {
+      sunny: { img: 'images/sunny.png', emoji: '☀️', alt: '맑은 날 캐릭터' },
+      rain:  { img: 'images/rain.png',  emoji: '🌧️', alt: '비 오는 날 캐릭터' },
+      snow:  { img: 'images/snow.png',  emoji: '☃️', alt: '눈 오는 날 캐릭터' },
+    };
+    const $ = (id) => document.getElementById(id);
+
+    function showCharacter(key) {
+      const c = CHARACTER[key] || CHARACTER.sunny;
+      const box = $('character');
+      const img = new Image();
+      img.alt = c.alt;
+      img.onload = () => box.replaceChildren(img);
+      img.onerror = () => { box.textContent = c.emoji; }; // 그림이 아직 없으면 이모지로
+      img.src = c.img;
+    }
+
+    function render({ weather: w, outfit, character }) {
+      document.body.className = w.night ? 'night' : w.cond;
+      $('city').textContent = w.city;
+      const t = new Date(w.updatedAt);
+      $('time').textContent = `· ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')} 관측`;
+      $('temp').textContent = `${w.temp}°`;
+      $('desc').textContent = w.description;
+      $('hi').textContent = w.hi;
+      $('lo').textContent = w.lo;
+      $('feels').textContent = `${w.feelsLike}°`;
+      $('humidity').textContent = `${w.humidity}%`;
+      $('wind').textContent = `${w.wind}m/s`;
+      showCharacter(character);
+
+      $('outfit').textContent = outfit.line;
+      const u = $('umbrella');
+      if (outfit.umbrella) {
+        u.hidden = false;
+        u.textContent = outfit.umbrella.text;
+        u.classList.toggle('need', outfit.umbrella.need);
+      } else {
+        u.hidden = true;
+      }
+      $('basis').textContent = outfit.basis
+        ? `내옷장.md 기준 · 낮 평균 ${outfit.basis.avg}° / 가장 추울 때 ${outfit.basis.coldest}°로 골랐어요`
+        : '';
+    }
+
+    async function load(force = false) {
+      document.body.classList.add('loading');
+      try {
+        const res = await fetch(`/api/today${force ? '?refresh=1' : ''}`);
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok || !body.success) throw new Error(body.message || `요청 실패 (${res.status})`);
+        render(body.data);
+      } catch (err) {
+        $('desc').textContent = '날씨를 불러오지 못했어요';
+        $('outfit').textContent = location.protocol === 'file:'
+          ? '파일을 바로 열면 안 돼요. 터미널에서 npm start 후 http://localhost:3011 로 열어 주세요.'
+          : err.message;
+        $('character').textContent = '⛈️';
+      } finally {
+        document.body.classList.remove('loading');
+      }
+    }
+
+    $('refresh').addEventListener('click', () => load(true));
+    load();
+  </script>
+</body>
+</html>
