@@ -105,6 +105,15 @@
       ],
       "port": 3011,
       "env": { "PORT": "3011" }
+    },
+    {
+      "name": "guestbook",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "week-5/class/연말 방명록/server.js"
+      ],
+      "port": 5186,
+      "env": { "PORT": "5186" }
     }
   ]
 }
